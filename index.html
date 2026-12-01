@@ -1404,7 +1404,7 @@ function jsonp(url,timeout=60000){return new Promise((res,rej)=>{
 })}
 
 /* ตรวจปีในเนื้อข้อมูลแบบสด — ไฟล์ที่ถูกแก้หลังรอบตรวจของ GitHub (deep.json) จะได้สถานะตามทันที */
-const DLK='gdhm.deepl';let deepBusy=false;
+const DLK='gdhm.deepl2';let deepBusy=false;
 const rmOf=r=>Math.max(tsOf(r.metadata_modified),tsOf(r.last_modified),tsOf(r.created));
 function deepCache(){try{return JSON.parse(localStorage.getItem(DLK)||'{}')}catch(e){return{}}}
 function mergeDeepCache(){const C=deepCache();S.deep=S.deep||{};(S.store.prov.raw||[]).forEach(p=>(p.resources||[]).forEach(r=>{const c=C[r.id];if(c&&c.v&&c.m===rmOf(r)){const o=S.deep[r.id];if(!o||(o.at||S.deepAt||0)<rmOf(r))S.deep[r.id]=c.v}}))}
@@ -1414,7 +1414,11 @@ async function deepLive(){if(deepBusy||!S.store.prov.ok)return;deepBusy=true;S.d
   todo.sort((a,b)=>b[1]-a[1]);const T=todo.slice(0,150),api=apiOf('prov');let i=0,ch=0;
   const work=async()=>{while(i<T.length){const [r,m]=T[i++];let v=null;
     try{const a=await jsonp(api+'datastore_search?resource_id='+r.id+'&limit=0',20000);const f=(a.fields||[]).filter(x=>x.id!=='_id').map(x=>x.id),yc=yearColOf(f);let ys=[],yok=false;
-      if(yc){try{const b=await jsonp(api+'datastore_search?resource_id='+r.id+'&fields='+encodeURIComponent(yc)+'&distinct=true&limit=1000',20000);const set=new Set();(b.records||[]).forEach(x=>yearsOfVal(x[yc],set,CFG.cur+1));ys=[...set].sort();yok=true}catch(e){}}
+      if(yc){try{const set=new Set(),u=api+'datastore_search?resource_id='+r.id+'&fields='+encodeURIComponent(yc);
+        // distinct=true ของ CKAN คืนค่าไม่ครบบางครั้ง → อ่านทั้งคอลัมน์ (ไม่เกิน 32000 แถว) แล้วเสริมด้วย distinct เรียงขึ้น/ลง
+        const b=await jsonp(u+'&limit=32000',30000);(b.records||[]).forEach(x=>yearsOfVal(x[yc],set,CFG.cur+1));
+        if((a.total||0)>32000)for(const so of ['asc','desc']){try{const c=await jsonp(u+'&distinct=true&limit=1000&sort='+encodeURIComponent(yc+' '+so),20000);(c.records||[]).forEach(x=>yearsOfVal(x[yc],set,CFG.cur+1))}catch(e){}}
+        ys=[...set].sort();yok=true}catch(e){}}
       v={n:a.total||0,f:f.length,yc:yok?yc:null,ys,enc:!f.some(n=>/Ã|à¸|à¹|�/.test(n)),at:now}}catch(e){}
     C[r.id]={m,v,t:now};if(v){S.deep[r.id]=v;ch++}}};
   try{await Promise.all([work(),work(),work(),work()]);
