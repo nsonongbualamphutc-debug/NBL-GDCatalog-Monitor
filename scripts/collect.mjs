@@ -166,9 +166,14 @@ let deep = await readJSON('deep.json', { updatedAt: 0, map: {} });
       let ys = [], yok = false;
       if (yc) {
         try {
-          const b = await get(API('prov') + 'datastore_search?resource_id=' + id + '&fields=' + encodeURIComponent(yc) + '&distinct=true&limit=1000', 2);
+          // distinct=true ของ CKAN คืนค่าไม่ครบบางครั้ง → อ่านทั้งคอลัมน์ปี (ไม่เกิน 32000 แถว) แล้วเสริมด้วย distinct เรียงขึ้น/ลง
+          const u = API('prov') + 'datastore_search?resource_id=' + id + '&fields=' + encodeURIComponent(yc);
           const set = new Set();
+          const b = await get(u + '&limit=32000', 2);
           for (const rec of b.records || []) C.yearsOfVal(rec[yc], set, CFG.cur + 1);
+          if ((a.total || 0) > 32000) for (const so of ['asc', 'desc']) {
+            try { const c = await get(u + '&distinct=true&limit=1000&sort=' + encodeURIComponent(yc + ' ' + so), 1); for (const rec of c.records || []) C.yearsOfVal(rec[yc], set, CFG.cur + 1); } catch {}
+          }
           ys = [...set].sort(); yok = true;
         } catch {}
       }
