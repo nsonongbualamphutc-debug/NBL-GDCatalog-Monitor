@@ -24,6 +24,7 @@ const CFG = Object.assign({}, DEF);
 let ADM = {};
 try { const ac = ADM = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'config.json'), 'utf8')); if (ac.target) { if (+ac.target.year > 2500) CFG.cur = +ac.target.year; if (+ac.target.back > 0) CFG.back = +ac.target.back; } } catch {}
 const S = { orgs: {}, store: { prov: { orgs: [], raw: [], ok: false }, nat: { orgs: [], raw: [], ok: false } }, deep: {} };
+if (ADM.exempt && typeof ADM.exempt === 'object') S.exempt = ADM.exempt; // ชุดข้อมูลเอกสารที่ผู้ดูแลยกเว้น — ไม่นับในตัวเลขรวม
 const C = Function('CFG', 'S', core + '\nreturn {SRCS,analyze,scoped,ISSUES,toBE,PBI:typeof PBI!=="undefined"?PBI:{}};')(CFG, S);
 const API = k => C.SRCS[k].site + '/api/3/action/';
 
@@ -207,6 +208,41 @@ const hi = history.findIndex(h => h.d === TODAY);
 if (hi >= 0) history[hi] = entry; else history.push(entry);
 history.sort((a, b) => a.d < b.d ? -1 : 1);
 await writeJSON('history.json', history.slice(-1100));
+
+// ---------- Power BI export: ตารางแบน CSV สำหรับ Power BI (Web.Contents อ่านได้โดยไม่ต้องใช้ Gateway) ----------
+{
+  const csvCell = v => { if (v == null) return ''; const t = Array.isArray(v) ? v.join(' | ') : String(v); return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const toCSV = (head, rows) => '﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  async function writeText(f, txt) {
+    const fp = path.join(DATA, f); await fs.mkdir(path.dirname(fp), { recursive: true });
+    let old = null; try { old = await fs.readFile(fp, 'utf8'); } catch {}
+    if (old === txt) return false; await fs.writeFile(fp, txt); changed.push(f); return true;
+  }
+  const issueName = g => { const I = (C.ISSUES || []).find(x => x.g === g); return I ? (I.t || I.name || I.label || g) : g; };
+  const DS = [];
+  for (const k of ['prov', 'nat']) {
+    if (k === 'nat' && !nat.length) continue;
+    CFG.prov = false; const sc = C.scoped(k); S.orgs = sc.orgs;
+    for (const d of sc.raw.map(C.analyze)) DS.push([k === 'prov' ? 'จังหวัด' : 'GD Catalog ประเทศ', d.id, d.name, d.title, d.org, d.orgTitle, d.lvl === 'prov' ? 'ส่วนราชการจังหวัด' : 'ส่วนกลาง',
+      d.type, (d.groups || []).map(issueName), d.status === 'pass' ? 'ผ่านครบ 3 เกณฑ์' : d.status === 'near' ? 'ขาด 1 เกณฑ์' : 'ขาด 2 เกณฑ์ขึ้นไป', d.status === 'pass' ? 1 : 0, d.c1 ? 1 : 0, d.c2 ? 1 : 0, d.c3 ? 1 : 0, d.score,
+      d.fy || '', d.ly || '', d.upd || '', d.md, (d.mdMiss || []), d.dict ? 1 : 0, d.nres, (d.fmts || []), d.channel, d.chan ? d.chan.api : 0, d.kind === 'doc' ? 'ต้องแปลงเป็น CSV' : d.kind === 'html' ? 'HTML' : d.kind === 'table' ? 'ตาราง' : 'ไม่มีไฟล์',
+      d.freq || '', d.sched, d.lateDays, d.mism ? 1 : 0, (d.anomalies || []), (d.fixes || []), d.mm ? String(d.mm).slice(0, 19) : '', d.url]);
+  }
+  await writeText('pbi/datasets.csv', toCSV(['แหล่ง', 'dataset_id', 'name', 'ชื่อชุดข้อมูล', 'org', 'หน่วยงาน', 'ระดับ', 'ประเภทข้อมูล', 'ประเด็น',
+    'สถานะ', 'ผ่านครบ', 'c1_ย้อนหลัง', 'c2_ปีปัจจุบัน', 'c3_MR', 'คะแนน', 'ปีแรก', 'ปีล่าสุด', 'ปีที่อัปเดต', 'เมตา_pct', 'เมตาที่ขาด', 'มี_dictionary',
+    'จำนวนทรัพยากร', 'รูปแบบไฟล์', 'ช่องทาง', 'ทรัพยากร_API', 'กลุ่มไฟล์', 'ความถี่', 'รอบปรับปรุง', 'เลยรอบ_วัน', 'เมตาไม่ตรงไฟล์', 'ความผิดปกติ', 'สิ่งที่ต้องแก้', 'แก้ไขเมตาล่าสุด', 'url'], DS));
+  const HR = [];
+  for (const h of history) for (const [k, lab] of [['prov', 'จังหวัด·ส่วนราชการจังหวัด'], ['prov_all', 'จังหวัด·ทั้งหมด'], ['nat', 'GD Catalog ประเทศ']]) {
+    const P = h[k]; if (!P || !P.n) continue;
+    HR.push([h.d, lab, P.n, P.pass, P.c1, P.c2, P.c3, P.md ?? '', P.api ?? '', P.late ?? '', Math.round(P.pass * 1000 / P.n) / 10]);
+  }
+  await writeText('pbi/history.csv', toCSV(['วันที่', 'ขอบเขต', 'ชุดข้อมูล', 'ผ่านครบ', 'c1_ย้อนหลัง', 'c2_ปีปัจจุบัน', 'c3_MR', 'เมตาเฉลี่ย', 'มี_API', 'เลยรอบ', 'ผ่าน_pct'], HR));
+  const OR = []; const P = entry.prov_all || {};
+  for (const [o, v] of Object.entries(P.orgs || {})) { const t = (DS.find(r => r[0] === 'จังหวัด' && r[4] === o) || [])[5] || o; const lv = (DS.find(r => r[0] === 'จังหวัด' && r[4] === o) || [])[6] || '';
+    OR.push([TODAY, o, t, lv, v[0], v[1], v[0] - v[1], v[2], v[3], v[0] ? Math.round(v[1] * 1000 / v[0]) / 10 : 0]); }
+  await writeText('pbi/orgs.csv', toCSV(['วันที่', 'org', 'หน่วยงาน', 'ระดับ', 'ชุดข้อมูล', 'ผ่านครบ', 'ต้องดำเนินการ', 'คะแนนเฉลี่ย_pct', 'เมตาเฉลี่ย', 'ผ่าน_pct'], OR));
+  await writeText('pbi/info.csv', toCSV(['อัปเดตเมื่อ', 'ปีเป้าหมาย', 'ย้อนหลัง_ปี', 'ชุดข้อมูล_จังหวัด', 'ชุดข้อมูล_ประเทศ'], [[TODAY, CFG.cur, CFG.back, DS.filter(r => r[0] === 'จังหวัด').length, DS.filter(r => r[0] !== 'จังหวัด').length]]));
+}
 
 // ---------- round archive: บันทึกผลสุดท้ายเมื่อพ้นวันกำหนดส่งของแต่ละรอบ ----------
 {
