@@ -1329,7 +1329,13 @@ header.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1
  <details><summary>ภาษาไทยในไฟล์กลายเป็นตัวอักษรแปลก ๆ</summary><p>ไฟล์ไม่ได้บันทึกเป็น UTF-8 ให้เปิดไฟล์ต้นฉบับใน Excel แล้ว Save As เป็น “CSV UTF-8 (Comma delimited)” ใหม่ จากนั้นแทนไฟล์ตามสถานีที่ 3</p></details>
  <details><summary>หน้าทรัพยากรขึ้น “ไม่สามารถแสดงผล (preview) ไฟล์ข้อมูลนี้ได้”</summary><ol><li>แปลว่าไฟล์ยังไม่ถูกแปลงเป็น Data API (ยังไม่มีตาราง ไม่มีปุ่ม Data API)</li><li>ถ้าปุ่มขวาบนเป็น “ไปสู่ทรัพยากร” แปลว่าใส่เป็นลิงก์ ให้กดจัดการแล้วอัปโหลดไฟล์ CSV แทนลิงก์</li><li>ไฟล์ .xls/.xlsx/.pdf มักไม่ขึ้นตาราง ให้บันทึกเป็น CSV UTF-8 แล้วแทนไฟล์</li><li>ตรวจว่าไฟล์เป็นตารางเดียว หัวตารางแถวเดียว ไม่มีเซลล์ว่างทั้งแถวคั่น</li><li>ชื่อคอลัมน์ห้ามซ้ำกัน และห้ามว่าง</li><li>แก้ไฟล์แล้วแทนไฟล์ใหม่ ระบบจะลองแปลงอีกครั้ง ถ้ายังไม่ได้ ติดต่อสำนักงานสถิติจังหวัด</li></ol></details>
  <details><summary>Data Dictionary บอกว่าคอลัมน์ตัวเลขเป็น text</summary><p>มีค่าที่ไม่ใช่ตัวเลขปนอยู่ เช่น “12,450” “-” “n/a” หรือมีหน่วยต่อท้าย ให้ลบลูกน้ำและหน่วยออก ช่องที่ไม่มีข้อมูลให้เว้นว่าง</p></details>
- <details><summary>มีแต่ไฟล์ PDF หรือรูปภาพ</summary><p>PDF และรูปภาพไม่ผ่านเกณฑ์ Machine Readable ให้คัดลอกตัวเลขลง Excel ตามรูปแบบในสถานีที่ 1 แล้วอัปโหลดเป็น CSV เพิ่ม จะเก็บ PDF ไว้เป็นเอกสารประกอบด้วยก็ได้</p></details>
+ <details><summary>มีแต่ไฟล์ PDF, Word, PowerPoint หรือรูปภาพ ทำอย่างไร</summary><p>ไฟล์เหล่านี้คนอ่านได้ แต่คอมพิวเตอร์อ่านค่าในตารางไม่ได้ จึงไม่ผ่านเกณฑ์ Machine Readable แดชบอร์ดจะขึ้นสีส้ม “ขาด 1 เกณฑ์” พร้อมป้าย <b>PDF → CSV</b> (ถ้าอัปเดตปีปัจจุบันแล้ว) ทำตามนี้ <b>โดยไม่ต้องลบไฟล์เดิม</b></p><ol>
+  <li>เปิด Excel แล้วพิมพ์ตารางจาก PDF/รูปภาพ ตามรูปแบบใน<a href="#prep">สถานีที่ 1</a> — 1 แถวต่อ 1 ค่า มีคอลัมน์ <b>ปี</b> ตัวเลขล้วน หรือใช้ <a href="#fill">ตัวช่วยกรอกข้อมูล</a> ถ้าชุดนี้มีไฟล์ต้นแบบ</li>
+  <li>บันทึกเป็น <b>CSV UTF-8</b> ตั้งชื่อไฟล์ให้มีช่วงปี เช่น <code>ชื่อข้อมูล_2564-2569.csv</code> แล้วตรวจด้วย<a href="#tool">เครื่องมือตรวจไฟล์</a></li>
+  <li>บน Catalog เปิดชุดข้อมูลเดิม → <b>จัดการ</b> → แท็บทรัพยากร → <b>＋ เพิ่มทรัพยากรใหม่</b> → อัปโหลดไฟล์ CSV → บันทึก</li>
+  <li>รอ 1–5 นาที หน้าทรัพยากรต้องขึ้นตารางและปุ่ม Data API — แดชบอร์ดจะเปลี่ยนเป็นสีเขียวในรอบตรวจถัดไป</li></ol>
+  <p style="margin-top:6px">ถ้าชุดข้อมูลเป็นเอกสารจริง ๆ ไม่ใช่ตัวเลข (เช่น แผนพัฒนา รายงานประจำปี ประกาศ) แจ้งสำนักงานสถิติจังหวัดเพื่อพิจารณา <b>ยกเว้น</b> — ชุดที่ยกเว้นจะตรวจเพียงว่าปรับปรุงในปีปัจจุบันแล้วหรือยัง</p></details>
+ <details><summary>ชุดข้อมูลเป็นหน้าเว็บ (HTML) หรือลิงก์ไปยังระบบของหน่วยงาน</summary><p>ระบบนับปีที่ปรับปรุงจาก “ปรับปรุงครั้งล่าสุดในระบบเมื่อ” และ “วันที่ปรับปรุงข้อมูลล่าสุด” แทนการนับปีในไฟล์ — ถ้าปรับปรุงในปีปัจจุบันจะผ่านครบ ให้แก้ข้อมูลเมตาช่อง <b>วันที่ปรับปรุงข้อมูลล่าสุด</b> เป็นวันที่อัปเดตจริงทุกครั้ง</p></details>
  <details><summary>อัปโหลดแล้วแต่หาชุดข้อมูลบนเว็บไม่เจอ</summary><p>ชุดข้อมูลยังเป็น “ส่วนตัว” อยู่ กด <b>จัดการ</b> แล้วเปลี่ยน <b>การเข้าถึง</b> เป็น <b>สาธารณะ</b> แล้วกด ปรับปรุงชุดข้อมูล</p></details>
  <details><summary>ข้อมูลย้อนหลังบางปีหาไม่ได้จริง ๆ</summary><p>ใส่ปีที่มี และระบุในช่อง <b>รายละเอียด</b> ว่าปีไหนไม่มีข้อมูลเพราะอะไร แล้วแจ้งสำนักงานสถิติจังหวัดเพื่อบันทึกเป็นกรณียกเว้น</p></details>
  <details><summary>เข้าระบบไม่ได้ / รหัส 2FA ไม่ถูกต้อง</summary><p>ตรวจเวลาบนมือถือให้ตรงกับเวลาจริง แล้วรอรหัสชุดใหม่ ถ้าเปลี่ยนมือถือหรือลบแอปไปแล้ว ให้ติดต่อผู้ดูแลระบบเพื่อรีเซ็ต 2FA: สำนักงานสถิติจังหวัดหนองบัวลำภู โทร 0 4231 6736</p></details>
@@ -1447,10 +1453,13 @@ const MR=/^(CSV|JSON|XML|API|RDF|XLS|XLSX|TSV|GEOJSON|ODS)$/i;
 const yrsOf=p=>{const s=[p.title,...(p.resources||[]).map(r=>r.name)].join(' ');const m=(s.match(/25[4-7]\d/g)||[]).map(Number);const ly=parseInt(p.last_year_of_data),fy=parseInt(p.first_year_of_data);return{max:Math.max(isNaN(ly)?0:ly,...m,0),min:Math.min(isNaN(fy)?9999:fy,...(m.length?m:[9999]))}};
 let DATA=null;
 const isProvO=(n,t)=>{t=String(t||'').replace(/ํา/g,'ำ');return /หนองบัวลำภู/.test(t)||/nongbua|nongbualamphu|nbl|nbp|(^|_)nb(_|$)|-39$/i.test(n||'')};
-let showOrg=o=>{const L=DATA.raw.filter(p=>(p.organization||{}).name===o);const rep=$('#orgRep');rep.style.display=o?'':'none';rep.href=(onPages?'index.html':DASH)+'#org-'+encodeURIComponent(o);LS.set('gdguide.org',o);
+const qOf=p=>{try{return (typeof QD!=='undefined'&&QD)?(QD.__m||(QD.__m=Object.fromEntries(QD.map(d=>[d.id,d]))))[p.id]||null:null}catch(e){return null}};
+const isEx=p=>{try{return !!(CFG&&CFG.exempt&&CFG.exempt[p.id])}catch(e){return false}};
+let showOrg=o=>{const L=DATA.raw.filter(p=>(p.organization||{}).name===o&&!isEx(p));const rep=$('#orgRep');rep.style.display=o?'':'none';rep.href=(onPages?'index.html':DASH)+'#org-'+encodeURIComponent(o);LS.set('gdguide.org',o);
  if(!o){$('#mout').innerHTML='<div class="empty">เลือกหน่วยงานเพื่อดูรายการงาน</div>';return}
  if(!L.length){$('#mout').innerHTML='<div class="empty">หน่วยงานนี้ยังไม่มีชุดข้อมูลสาธารณะ → เริ่มที่สถานี 1–2</div>';return}
- const T=L.map(p=>{const y=yrsOf(p);const f=[];if(y.max<CUR)f.push(['c2','ยังไม่มีปี '+CUR]);if(y.min>Y0)f.push(['c1','ขาดย้อนหลัง']);if(!(p.resources||[]).some(r=>MR.test(String(r.format||'').trim())))f.push(['c3','ไม่ใช่ Machine Readable']);return{p,f}}).sort((a,b)=>b.f.length-a.f.length);
+ const T=L.map(p=>{const d=qOf(p);if(d){const f=[];if(!d.c2)f.push(['c2',d.kind==='html'||(d.kind==='doc'&&!d.meta.size&&!d.rs.size)?'ยังไม่ได้ปรับปรุงในปี '+CUR:'ยังไม่มีปี '+CUR]);if(!d.c1)f.push(['c1','ขาดย้อนหลัง']);if(!d.c3)f.push(['c3',d.kind==='doc'?'มีแต่ '+d.docF.join('/')+' → เพิ่มไฟล์ CSV':'ไม่ใช่ Machine Readable']);return{p,f}}
+  const y=yrsOf(p);const f=[];if(y.max<CUR)f.push(['c2','ยังไม่มีปี '+CUR]);if(y.min>Y0)f.push(['c1','ขาดย้อนหลัง']);if(!(p.resources||[]).some(r=>MR.test(String(r.format||'').trim())))f.push(['c3','ไม่ใช่ Machine Readable']);return{p,f}}).sort((a,b)=>b.f.length-a.f.length);
  const todo=T.filter(t=>t.f.length);const c=k=>todo.filter(t=>t.f.some(x=>x[0]===k)).length;
  $('#mout').innerHTML=`<div class="mk"><div><b>${L.length}</b><span>ชุดข้อมูลทั้งหมด</span></div><div><b style="color:var(--ok)">${L.length-todo.length}</b><span>ผ่านแล้ว</span></div><div><b style="color:var(--bad)">${c('c2')}</b><span>ต้องเพิ่มปี ${CUR}</span></div><div><b style="color:var(--warn)">${c('c1')+c('c3')}</b><span>ขาดย้อนหลัง / ไม่ใช่ CSV</span></div></div>
  ${todo.length?todo.slice(0,40).map(({p,f})=>`<div class="tk"><div class="tt"><b>${esc(p.title)}</b><small>${f.map(x=>`<span class="chip ${x[0]}">${esc(x[1])}</span>`).join('')}</small></div><a class="copy" style="display:inline-flex;align-items:center;text-decoration:none" href="${CAT}/dataset/resources/${encodeURIComponent(p.name)}" target="_blank" rel="noopener">แก้ไข →</a></div>`).join('')+(todo.length>40?`<p class="empty">และอีก ${todo.length-40} ชุด ดูทั้งหมดบนแดชบอร์ด</p>`:''):'<div class="empty">🎉 ทุกชุดผ่านเกณฑ์แบบย่อแล้ว</div>'}`};
@@ -1709,8 +1718,8 @@ const orgTitle=o=>{const p=DATA&&DATA.raw.find(x=>(x.organization||{}).name===o)
 const lineMsg=(o,L,todo,c2)=>{const d=dueOf(o),l=d&&left(d.due);const link=GUIDE+'#org='+encodeURIComponent(o);
  return `📊 ${orgTitle(o)}\nสถานะชุดข้อมูลบน GD Catalog จังหวัดหนองบัวลำภู\n✅ ผ่านแล้ว ${L.length-todo} จาก ${L.length} ชุด\n📅 ต้องเพิ่มข้อมูลปี ${CUR}: ${c2} ชุด${d?`\n⏰ กำหนดส่ง ${thD(d.due,1)}${l.past?' (เลยกำหนดแล้ว)':' (อีก '+(l.d+1)+' วัน)'}`:''}\n\n✨ ใช้ตัวช่วยกรอกปีใหม่ กรอกแค่ตัวเลข ไม่ต้องจัดไฟล์เอง\n👉 ${link}\n\nสอบถาม: ${contactLine()}`};
 const _show=showOrg;
-showOrg=o=>{_show(o);if(!o||!DATA)return;const L=DATA.raw.filter(p=>(p.organization||{}).name===o);if(!L.length)return;
- const T=L.map(p=>{const y=yrsOf(p);return{p,c2:y.max<CUR,bad:y.max<CUR||y.min>Y0||!(p.resources||[]).some(r=>MR.test(String(r.format||'').trim()))}});
+showOrg=o=>{_show(o);if(!o||!DATA)return;const L=DATA.raw.filter(p=>(p.organization||{}).name===o&&!isEx(p));if(!L.length)return;
+ const T=L.map(p=>{const d=qOf(p);if(d)return{p,c2:!d.c2,bad:d.status!=='pass'};const y=yrsOf(p);return{p,c2:y.max<CUR,bad:y.max<CUR||y.min>Y0||!(p.resources||[]).some(r=>MR.test(String(r.format||'').trim()))}});
  const todo=T.filter(t=>t.bad).length,c2=T.filter(t=>t.c2).length;const d=dueOf(o),l=d&&left(d.due);
  const mout=$('#mout');mout.insertAdjacentHTML('afterbegin',`<div class="mh">${d?`<div class="mdue" style="border-color:${l.past?'var(--bad)':l.d<=14?'#d08000':'var(--line)'}">⏰ กำหนดส่ง${d.own?'ของหน่วยงานท่าน':''} <b>${thD(d.due,1)}</b> · ${l.past?'<b style="color:var(--bad)">เลยกำหนด '+l.d+' วัน</b>':'เหลือ <b>'+(l.d+1)+' วัน</b>'}</div>`:''}<button class="copy" type="button" id="cpOrg">🔗 ลิงก์ของหน่วยงานนี้</button><button class="copy" type="button" id="cpLine" style="background:#06c755;color:#fff;border-color:#06c755">💬 คัดลอกข้อความส่ง LINE</button></div>`);
  $('#cpOrg').addEventListener('click',e=>copy(GUIDE+'#org='+encodeURIComponent(o),e.target));$('#cpLine').addEventListener('click',e=>copy(lineMsg(o,L,todo,c2),e.target,'คัดลอกข้อความแล้ว ✓'));
@@ -1724,12 +1733,12 @@ const hashOrg=()=>{const m=location.hash.match(/^#org=(.+)$/);if(!m||!DATA)retur
 addEventListener('hashchange',hashOrg);
 
 /* shared: load the dashboard's CORE analyzer (same rules as index.html / collect.mjs) */
-const loadCore=async(base,tgt)=>{const h=await fetch(base+'index.html',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject(new Error('index')));
+const loadCore=async(base,tgt,exm)=>{const h=await fetch(base+'index.html',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject(new Error('index')));
  const m=h.match(/\/\*CORE-START\*\/([\s\S]*?)\/\*CORE-END\*\//),dm=h.match(/const DEF=(\{[^;]*\});/);if(!m||!dm)throw new Error('core');
  const CF=Object.assign({},Function('return '+dm[1])());if(tgt){if(+tgt.year>2500)CF.cur=+tgt.year;if(+tgt.back>0)CF.back=+tgt.back}CF.prov=false;
- const S={orgs:{},store:{prov:{orgs:[],raw:[],ok:false},nat:{orgs:[],raw:[],ok:false}},deep:{}};
+ const S={orgs:{},store:{prov:{orgs:[],raw:[],ok:false},nat:{orgs:[],raw:[],ok:false}},deep:{}};if(exm)S.exempt=exm;
  const C=Function('CFG','S',m[1]+'\nreturn {analyze,scoped,MDF:typeof MDF!=="undefined"?MDF:[]};')(CF,S);
- const run=(prov,deep)=>{S.store.prov=Object.assign({ok:true},prov);S.deep=deep||{};const sc=C.scoped('prov');S.orgs=sc.orgs;return sc.raw.map(C.analyze)};
+ const run=(prov,deep,exm)=>{if(exm)S.exempt=exm;S.store.prov=Object.assign({ok:true},prov);S.deep=deep||{};const sc=C.scoped('prov');S.orgs=sc.orgs;return sc.raw.map(C.analyze)};
  const label=k=>(C.MDF.find(x=>x[0]===k)||[k,k])[1];
  return {CF,run,label}};
 /* extra quality checks (outside the 3 criteria) */
@@ -1743,10 +1752,10 @@ const qIssues=(d,label)=>{const L=[];
  return L};
 /* ================= mine: extra quality checks ================= */
 let QC=null,QD=null;
-const qcReady=(async()=>{try{QC=await loadCore(onPages?'':DASH,(CFG&&CFG.target)||null);
+const qcReady=(async()=>{try{QC=await loadCore(onPages?'':DASH,(CFG&&CFG.target)||null,(CFG&&CFG.exempt)||null);
  let n=0;while(!DATA&&n++<80)await new Promise(r=>setTimeout(r,250));if(!DATA)return;
  const deep=await fetch((onPages?'':DASH)+'data/deep.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():{}).catch(()=>({}));
- QD=QC.run(DATA,deep&&deep.map?deep.map:deep)}catch(e){QC=null}})();
+ QD=QC.run(DATA,deep&&deep.map?deep.map:deep,(CFG&&CFG.exempt)||null);const ov=$('#org')&&$('#org').value;if(ov&&!$('#mout .qbx'))showOrg(ov)}catch(e){QC=null}})();
 const qBlock=async o=>{await qcReady;const mout=$('#mout');if(!QD||!mout||$('#mout .qbx'))return;
  const L=QD.filter(d=>d.org===o).map(d=>({d,q:qIssues(d,QC.label)})).filter(x=>x.q.length);
  const cnt=k=>L.filter(x=>x.q.some(i=>i.k===k)).length;const all=QD.filter(d=>d.org===o).length;
