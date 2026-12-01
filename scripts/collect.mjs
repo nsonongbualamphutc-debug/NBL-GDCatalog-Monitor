@@ -25,7 +25,7 @@ let ADM = {};
 try { const ac = ADM = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'config.json'), 'utf8')); if (ac.target) { if (+ac.target.year > 2500) CFG.cur = +ac.target.year; if (+ac.target.back > 0) CFG.back = +ac.target.back; } } catch {}
 const S = { orgs: {}, store: { prov: { orgs: [], raw: [], ok: false }, nat: { orgs: [], raw: [], ok: false } }, deep: {} };
 if (ADM.exempt && typeof ADM.exempt === 'object') S.exempt = ADM.exempt; // ชุดข้อมูลเอกสารที่ผู้ดูแลยกเว้น — ไม่นับในตัวเลขรวม
-const C = Function('CFG', 'S', core + '\nreturn {SRCS,analyze,scoped,ISSUES,toBE,PBI:typeof PBI!=="undefined"?PBI:{}};')(CFG, S);
+const C = Function('CFG', 'S', core + '\nreturn {SRCS,analyze,scoped,ISSUES,toBE,tsOf,yearColOf,yearsOfVal,PBI:typeof PBI!=="undefined"?PBI:{}};')(CFG, S);
 const API = k => C.SRCS[k].site + '/api/3/action/';
 
 // ---------- http ----------
@@ -142,34 +142,45 @@ if (FORCE || NOW - (views.updatedAt || 0) > 6 * 3600e3) {
   await writeJSON('views.json', views);
 }
 
-// ---------- deep content check (DataStore) — daily ----------
+// ---------- deep content check (DataStore) ----------
+// ตรวจเต็มวันละครั้ง + ทุกรอบตรวจเฉพาะไฟล์ที่ถูกแก้ไขหลังการตรวจครั้งก่อน (ไฟล์อัปเดตแล้วสถานะตามทันในรอบถัดไป)
 let deep = await readJSON('deep.json', { updatedAt: 0, map: {} });
-if (FORCE || NOW - (deep.updatedAt || 0) > 20 * 3600e3) {
-  log('deep check…');
-  // ตรวจทุกชุดข้อมูล (รวมระดับกรม) และลองเรียกไฟล์ตารางทุกไฟล์ เพราะสถานะ datastore_active เชื่อไม่ได้เสมอ
-  const R = []; for (const p of prov) for (const r of p.resources || []) if (r.datastore_active || /^(csv|xlsx?|tsv)$/i.test(String(r.format || '').trim())) R.push(r.id);
-  const YEAR_COL = /(^|[^a-z])(year|yr|fiscal)|ปี|พ\.?ศ/i;
-  const out = await pool(R, 6, async id => {
-    let a; try { a = await get(API('prov') + 'datastore_search?resource_id=' + id + '&limit=0', 1); } catch { return null; }
-    const fields = (a.fields || []).filter(f => f.id !== '_id');
-    const names = fields.map(f => f.id);
-    const enc = !names.some(n => /Ã|à¸|à¹|�/.test(n));
-    const yc = names.find(n => YEAR_COL.test(n)) || null;
-    let ys = [], yok = false;
-    if (yc) {
-      try {
-        const b = await get(API('prov') + 'datastore_search?resource_id=' + id + '&fields=' + encodeURIComponent(yc) + '&distinct=true&limit=500', 2);
-        const set = new Set();
-        for (const rec of b.records || []) { const m = String(rec[yc] ?? '').match(/(25\d\d|20\d\d)/g) || []; m.forEach(x => { const y = C.toBE(x); if (y && y <= CFG.cur + 1) set.add(y); }); }
-        ys = [...set].sort(); yok = true;
-      } catch {}
-    }
-    // ถ้าอ่านค่าปีไม่สำเร็จ ไม่นับว่ามีคอลัมน์ปี (กันการแจ้งเตือนผิด)
-    return { n: a.total || 0, f: fields.length, yc: yok ? yc : null, ys, enc };
-  });
-  const map = {}; R.forEach((id, i) => { if (out[i]) map[id] = out[i]; });
-  deep = { updatedAt: NOW, map };
-  await writeJSON('deep.json', deep);
+{
+  const full = FORCE || NOW - (deep.updatedAt || 0) > 20 * 3600e3;
+  const map0 = full ? {} : (deep.map || {});
+  const rm = r => Math.max(C.tsOf(r.metadata_modified), C.tsOf(r.last_modified), C.tsOf(r.created));
+  const R = [];
+  for (const p of prov) for (const r of p.resources || []) {
+    if (r.state === 'deleted' || !(r.datastore_active || /^(csv|xlsx?|tsv)$/i.test(String(r.format || '').trim()))) continue;
+    const o = map0[r.id];
+    if (full || !o || rm(r) > (o.at || deep.updatedAt || 0)) R.push(r.id);
+  }
+  if (R.length) {
+    log('deep check ' + (full ? 'full' : 'changed') + ' ' + R.length + ' files…');
+    const out = await pool(R, 6, async id => {
+      let a; try { a = await get(API('prov') + 'datastore_search?resource_id=' + id + '&limit=0', 1); } catch { return null; }
+      const fields = (a.fields || []).filter(f => f.id !== '_id');
+      const names = fields.map(f => f.id);
+      const enc = !names.some(n => /Ã|à¸|à¹|�/.test(n));
+      const yc = C.yearColOf(names);
+      let ys = [], yok = false;
+      if (yc) {
+        try {
+          const b = await get(API('prov') + 'datastore_search?resource_id=' + id + '&fields=' + encodeURIComponent(yc) + '&distinct=true&limit=1000', 2);
+          const set = new Set();
+          for (const rec of b.records || []) C.yearsOfVal(rec[yc], set, CFG.cur + 1);
+          ys = [...set].sort(); yok = true;
+        } catch {}
+      }
+      // ถ้าอ่านค่าปีไม่สำเร็จ ไม่นับว่ามีคอลัมน์ปี (กันการแจ้งเตือนผิด)
+      return { n: a.total || 0, f: fields.length, yc: yok ? yc : null, ys, enc, at: NOW };
+    });
+    const map = Object.assign({}, map0); R.forEach((id, i) => { if (out[i]) map[id] = out[i]; });
+    const live = new Set(); for (const p of prov) for (const r of p.resources || []) live.add(r.id);
+    for (const k of Object.keys(map)) if (!live.has(k)) delete map[k];
+    deep = { updatedAt: full ? NOW : (deep.updatedAt || NOW), partialAt: NOW, map };
+    await writeJSON('deep.json', deep);
+  }
 }
 S.deep = deep.map || {};
 
