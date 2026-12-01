@@ -1266,7 +1266,7 @@ function analyze(p){
   const upd=beYearOf(p.last_updated_date);
   const req=[];for(let y=cur-back;y<cur;y++)req.push(y);
   const missBack=req.filter(y=>!years.has(y));
-  const c1=missBack.length===0;
+  let c1=missBack.length===0;
   let c2=years.has(cur),curVia=c2?(rs.has(cur)?'file':'meta'):'';
   if(!c2&&!CFG.strict&&upd===cur&&!meta.size&&!rs.size){c2=true;curVia='upd'} // ใช้วันที่ปรับปรุงแทนเฉพาะชุดที่ไม่ระบุปีของข้อมูลเลย (เช่น ข้อมูลระเบียน)
   // formats
@@ -1276,7 +1276,11 @@ function analyze(p){
   const uniq=Object.keys(fmtCount).sort((a,b)=>starOf(b)-starOf(a)||a.localeCompare(b));
   const star=uniq.length?Math.max(...uniq.map(starOf)):0;
   const mrList=uniq.filter(isMR);
-  const c3=mrList.length>0;
+  let c3=mrList.length>0;
+  // ชุดข้อมูลแบบ HTML (หน้าแสดงผล/รายละเอียด นับปีในเนื้อหาไม่ได้) — ใช้ "ปรับปรุงครั้งล่าสุดในระบบเมื่อ" และ "วันที่ปรับปรุงข้อมูลล่าสุด" แทน
+  const isHtml=!mrList.length&&uniq.includes('HTML');let htmlY=null,htmlTs=0;
+  if(isHtml){htmlTs=Math.max(tsOf(p.metadata_modified),tsOf(p.last_updated_date));htmlY=htmlTs?beYearOf(new Date(htmlTs+7*36e5).toISOString()):null;
+    const ok=!!htmlY&&htmlY>=cur;c1=true;c3=true;c2=ok;curVia=ok?'html':'';missBack.length=0}
   const score=(c1?1:0)+(c2?1:0)+(c3?1:0);
   const status=score===3?'pass':score===2?'near':'fail';
   let groups=(p.groups||[]).map(g=>g.title||g.display_name||g.name).filter(Boolean);
@@ -1297,12 +1301,12 @@ function analyze(p){
     deep={n:dres.length,yc,ys,enc,rows,list:dres.map(r=>Object.assign({id:r.id,name:r.name},DP[r.id]))}}
   const fixes=[];
   if(!c1)fixes.push('เพิ่มข้อมูลย้อนหลังปี '+missBack.join(', ')+(CFG.strict?' (ระบุปีในชื่อไฟล์)':' หรือปรับปรุงช่วงปีใน metadata ให้ถูกต้อง'));
-  if(!c2)fixes.push('นำเข้าข้อมูลปี '+cur+' (ระบุปี '+cur+' ในชื่อไฟล์ หรือปรับ "ปีสุดท้ายของข้อมูล" เป็น '+cur+')');
+  if(!c2)fixes.push(isHtml?'ชุดข้อมูล HTML: ปรับปรุงข้อมูลบนระบบให้เป็นปี '+cur+' (นับจากวันที่ปรับปรุงล่าสุด'+(htmlY?' ปัจจุบันปี '+htmlY:'')+')':'นำเข้าข้อมูลปี '+cur+' (ระบุปี '+cur+' ในชื่อไฟล์ หรือปรับ "ปีสุดท้ายของข้อมูล" เป็น '+cur+')');
   if(!c3)fixes.push(uniq.length?'เพิ่มไฟล์รูปแบบ CSV / JSON'+(CFG.xls?' / XLSX':'')+' (ปัจจุบันมีเพียง '+uniq.join(', ')+')':'ยังไม่มีไฟล์ข้อมูล (resource) — ให้อัปโหลดไฟล์ CSV');
   return {id:p.id,name:p.name,title:p.title||p.name,org:orgName,orgTitle,lvl:isProv(orgName.replace(/^m:/,''),orgTitle)?'prov':'dept',groups,type:p.data_type||'ไม่ระบุ',
-    years,meta,rs,missBack,req,c1,c2,c3,curVia,upd,score,status,fmts:uniq,fmtCount,declared,star,mrList,
+    years,meta,rs,missBack,req,c1,c2,c3,curVia,upd,isHtml,htmlY,htmlTs,score,status,fmts:uniq,fmtCount,declared,star,mrList,
     nres:res.length,res,chan,channel,dsx,md,mdMiss,dict,per,unit,lastTs,dueTs,lateDays,sched,deep,
-    deepCur:deep&&deep.yc?deep.ys.has(cur):null,mism:!!(deep&&deep.yc&&c2&&curVia!=='upd'&&!deep.ys.has(cur)),fy,ly,anomalies,fixes,mm:p.metadata_modified,mc:p.metadata_created,lud:p.last_updated_date,
+    deepCur:deep&&deep.yc?deep.ys.has(cur):null,mism:!!(!isHtml&&deep&&deep.yc&&c2&&curVia!=='upd'&&!deep.ys.has(cur)),fy,ly,anomalies,fixes,mm:p.metadata_modified,mc:p.metadata_created,lud:p.last_updated_date,
     freq:[p.update_frequency_interval,p.update_frequency_unit].filter(Boolean).join(' '),geo:p.geo_coverage,maint:p.maintainer,email:p.maintainer_email,src:p.data_source,url:(p._site||SITE)+'/dataset/'+p.name,srcPkg:p._src||null,
     search:((p.title||'')+' '+orgTitle+' '+groups.join(' ')+' '+(p.name||'')).toLowerCase()};
 }
@@ -1582,7 +1586,7 @@ const STF=[['all','ทั้งหมด'],['pass','✓ ผ่านครบ 3 
 function stMatch(d,s){if(s==='late')return d.sched==='late';if(s==='nodict')return !d.dict;if(s&&s.startsWith('n:'))return d.status==='near'&&!d[s.slice(2)];if(s==='md')return d.md<70;if(s==='mism')return d.mism;if(s&&s.startsWith('mf:'))return d.mdMiss.includes(s.slice(3));return s==='all'||(s==='c1'?!d.c1:s==='c2'?!d.c2:s==='c3'?!d.c3:s==='anom'?d.anomalies.some(a=>!a.startsWith('ไม่ได้ระบุ')):d.status===s)}
 function baseFiltered(){const f=S.f;return S.ds.filter(d=>(!f.q||d.search.includes(f.q))&&(!f.org||d.org===f.org)&&(!f.grp||(f.grp==='(ไม่ระบุกลุ่ม)'?!d.groups.length:d.groups.includes(f.grp)))&&(!f.fmt||d.fmts.includes(f.fmt))&&(!f.type||d.type===f.type)&&(!f.chan||(f.chan==='dsx'?d.dsx>0:d.channel===f.chan))&&(!f.lvl||d.lvl===f.lvl))}
 function filtered(){return baseFiltered().filter(d=>stMatch(d,S.f.st)).sort((a,b)=>a.score-b.score||a.orgTitle.localeCompare(b.orgTitle,'th')||a.title.localeCompare(b.title,'th'))}
-function yrStrip(d){const cur=CFG.cur;let h='';for(let y=cur-CFG.back;y<=cur;y++){const has=d.years.has(y),isCur=y===cur;
+function yrStrip(d){const cur=CFG.cur;let h='';if(d.isHtml)return`<div class="yrs" title="ชุดข้อมูล HTML — นับปีจากวันที่ปรับปรุงล่าสุด${d.htmlTs?' ('+thDate(d.htmlTs)+')':''}"><div class="yr cur ${d.c2?'ok':'miss'}" style="width:auto;padding:0 8px"><b>HTML</b>${d.htmlY?' ปรับปรุง '+String(d.htmlY):' –'} ${d.c2?'✓':'✕'}</div></div>`;for(let y=cur-CFG.back;y<=cur;y++){const has=d.years.has(y),isCur=y===cur;
   let cls='yr'+(isCur?' cur':'');let tip=y+': ';
   if(has){cls+=' ok'+(!d.rs.has(y)?' m':'');tip+=d.rs.has(y)?'พบในไฟล์ข้อมูล':'ระบุใน metadata'}
   else if(isCur&&d.c2&&d.curVia==='upd'){cls+=' upd';tip+='อนุมานจากวันที่ปรับปรุงล่าสุด'}
@@ -1644,9 +1648,10 @@ function openDs(id){const d=S.ds.find(x=>x.id===id);if(!d)return;const cur=CFG.c
   $('#dsBody').innerHTML=`
   <div class="blk" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="sc ${d.status}" style="font-size:14px;padding:7px 14px">${ST_TX[d.status]} · ${d.score}/3 เกณฑ์</span><a class="btn" href="${d.url}" target="_blank" rel="noopener">เปิดใน GD Catalog ↗</a></div>
   <div class="blk"><h5>ผลการตรวจ</h5>
-   ${chk(d.c1,'ข้อมูลย้อนหลัง '+CFG.back+' ปี ('+d.req[0]+'–'+d.req[d.req.length-1]+')',d.c1?'มีข้อมูลครบทุกปี':'ขาดปี <b style="color:var(--badTx)">'+d.missBack.join(', ')+'</b>')}
-   ${chk(d.c2,'ข้อมูลปีปัจจุบัน '+cur,d.c2?(d.curVia==='file'?'พบปี '+cur+' ในไฟล์ข้อมูล':d.curVia==='meta'?'ระบุปีสุดท้ายของข้อมูลเป็น '+cur+' ใน metadata':'อนุมานจากวันที่ปรับปรุงล่าสุด ('+thDate(d.lud)+') — ควรระบุปีในชื่อไฟล์'):'ไม่พบข้อมูลปี '+cur)}
-   ${chk(d.c3,'มาตรฐาน Machine Readable',d.c3?'มีไฟล์ '+d.mrList.join(', ')+' · ระดับ '+'★'.repeat(d.star):(d.fmts.length?'มีเพียง '+d.fmts.join(', '):'ไม่มีไฟล์ข้อมูล'))}
+   ${d.isHtml?`<div class="fix" style="background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.35);color:var(--tx);margin-bottom:8px">ชุดข้อมูลแบบ <b>HTML</b> (หน้าแสดงรายละเอียด) — นับปีที่ปรับปรุงจาก “ปรับปรุงครั้งล่าสุดในระบบเมื่อ” และ “วันที่ปรับปรุงข้อมูลล่าสุด” แทนการนับปีในไฟล์<br><small>ปรับปรุงครั้งล่าสุดในระบบ: ${d.mm?thDate(d.mm):'–'} · วันที่ปรับปรุงข้อมูลล่าสุด: ${d.lud?thDate(d.lud):'–'}</small></div>`:''}
+   ${chk(d.c1,'ข้อมูลย้อนหลัง '+CFG.back+' ปี ('+d.req[0]+'–'+d.req[d.req.length-1]+')',d.isHtml?'ไม่นับสำหรับชุดข้อมูล HTML':d.c1?'มีข้อมูลครบทุกปี':'ขาดปี <b style="color:var(--badTx)">'+d.missBack.join(', ')+'</b>')}
+   ${chk(d.c2,'ข้อมูลปีปัจจุบัน '+cur,d.isHtml?(d.c2?'ปรับปรุงบนระบบในปี '+d.htmlY+' ('+thDate(d.htmlTs)+')':'ปรับปรุงล่าสุดปี '+(d.htmlY||'–')+' — ยังไม่ได้ปรับปรุงในปี '+cur):d.c2?(d.curVia==='file'?'พบปี '+cur+' ในไฟล์ข้อมูล':d.curVia==='meta'?'ระบุปีสุดท้ายของข้อมูลเป็น '+cur+' ใน metadata':'อนุมานจากวันที่ปรับปรุงล่าสุด ('+thDate(d.lud)+') — ควรระบุปีในชื่อไฟล์'):'ไม่พบข้อมูลปี '+cur)}
+   ${chk(d.c3,'มาตรฐาน Machine Readable',d.isHtml?'ชุดข้อมูล HTML — ไม่นับเกณฑ์นี้':d.c3?'มีไฟล์ '+d.mrList.join(', ')+' · ระดับ '+'★'.repeat(d.star):(d.fmts.length?'มีเพียง '+d.fmts.join(', '):'ไม่มีไฟล์ข้อมูล'))}
   </div>
   ${d.fixes.length?`<div class="blk"><h5>สิ่งที่หน่วยงานต้องดำเนินการ</h5><div class="fix"><ul>${d.fixes.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></div>`:''}
   ${d.anomalies.length?`<div class="blk"><h5>ข้อสังเกต metadata</h5><div class="fix" style="background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.35);color:var(--viTx)"><ul>${d.anomalies.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></div>`:''}
