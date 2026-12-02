@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตัวแปลงไฟล์ให้เป็น Machine Readable · ระบบบัญชีข้อมูลจังหวัดหนองบัวลำภู</title>
+<meta name="description" content="นำไฟล์ Excel/CSV หรือคัดลอกตารางจาก Word/PDF มาแปลงเป็นไฟล์ CSV แบบ Machine Readable ตามหลักเกณฑ์ GD Catalog ได้ทันที ประมวลผลในเครื่อง ไม่อัปโหลดข้อมูลออกไป">
+<link rel="icon" href="assets/guide/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/guide/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="theme-color" content="#0e9488">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- © 2569 สำนักงานสถิติจังหวัดหนองบัวลำภู · ตัวแปลงไฟล์ทำงานภายในเบราว์เซอร์ทั้งหมด -->
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f8fa,#061820);--bg2:light-dark(#eaf3f6,#0a222b);--ink:light-dark(#0f2730,#e6f1f3);--ink2:light-dark(#4b6670,#9fb8bf);--line:light-dark(#d9e6ea,#1c3b44);
+--deep:#003647;--teal:#206b82;--teal2:light-dark(#1b6a82,#5fb4cc);--mint:#14b8a6;--ok:light-dark(#0b8a5a,#3fd49a);--bad:light-dark(#c62f45,#ff7488);--warn:light-dark(#b86b00,#ffb547);
+--card:light-dark(#ffffff,#0e2831);--shadow:light-dark(0 22px 48px -28px rgba(0,54,71,.38),0 20px 44px -24px rgba(0,0,0,.7));
+--tTitle:light-dark(#eef1f3,#14303a);--tHead:light-dark(#d6f1ec,#0f3e3b);--tFoot:light-dark(#fff1d6,#3a2a0c);--tTot:light-dark(#fde7ec,#3d1520);--tDrop:light-dark(#f2f2f2,#1a2a30)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Sarabun,'Noto Sans Thai',sans-serif;font-size:16px;line-height:1.6;color:var(--ink);background:var(--bg)}
+h1,h2,h3,.k{font-family:Kanit,Sarabun,sans-serif;line-height:1.25}
+a{color:var(--teal2)}
+button,select,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 22px}
+/* hero */
+.hero{position:relative;overflow:hidden;color:#eaf7f8;background:radial-gradient(900px 420px at 10% -10%,rgba(20,184,166,.45),transparent 60%),radial-gradient(800px 380px at 100% 110%,rgba(56,189,248,.28),transparent 60%),linear-gradient(135deg,#032634,#003647 55%,#0b4a5c)}
+.hero:before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(180deg,#000,transparent);-webkit-mask-image:linear-gradient(180deg,#000,transparent)}
+.hero .wrap{position:relative;padding-top:22px;padding-bottom:34px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nav a{color:#cfeef2;text-decoration:none;font-size:14.5px;padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06)}
+.nav a:hover{background:rgba(255,255,255,.14)}.nav .brand{border:0;background:none;padding:0;display:flex;align-items:center;gap:10px;font-family:Kanit;font-weight:600;color:#fff;font-size:16px}
+.nav .brand img{width:34px;height:34px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px;align-items:center;margin-top:24px}
+.tag{display:inline-block;font-family:Kanit;font-size:13px;letter-spacing:.06em;color:#5eead4;background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.3);padding:4px 12px;border-radius:99px}
+.hero h1{font-size:38px;margin:12px 0 10px;color:#fff}.hero h1 em{font-style:normal;background:linear-gradient(90deg,#5eead4,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#bfe0e6;font-size:17px;margin:0 0 14px;max-width:620px}
+.pts{display:flex;gap:8px;flex-wrap:wrap}.pts span{font-size:13.5px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#dff4f6}
+/* hero animation: messy -> clean */
+.morph{position:relative;height:250px}
+.sheet{position:absolute;width:300px;border-radius:14px;background:rgba(255,255,255,.96);color:#13323b;box-shadow:0 24px 50px -20px rgba(0,0,0,.55);font-size:11.5px;overflow:hidden}
+.sheet .sh{padding:7px 10px;font-family:Kanit;font-weight:600;color:#fff;font-size:12px;display:flex;justify-content:space-between}
+.sheet table{border-collapse:collapse;width:100%}.sheet td{border:1px solid #dbe6ea;padding:3px 6px;white-space:nowrap}
+.s1{left:0;top:16px;transform:rotate(-4deg);animation:s1 7s ease-in-out infinite}.s1 .sh{background:#b45309}
+.s2{right:0;top:44px;animation:s2 7s ease-in-out infinite}.s2 .sh{background:#0e9488}
+.s1 .bad{background:#fde7ec}.s1 .mg{background:#fff1d6;text-align:center;font-weight:700}
+.arrow{position:absolute;left:50%;top:105px;transform:translateX(-50%);width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#14b8a6,#0ea5e9);box-shadow:0 0 0 8px rgba(20,184,166,.18),0 14px 30px -10px rgba(14,165,233,.8);z-index:2;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 16px rgba(20,184,166,0),0 14px 30px -10px rgba(14,165,233,.8)}}
+@keyframes s1{0%,40%{opacity:1;transform:rotate(-4deg) translateX(0)}55%,85%{opacity:.35;transform:rotate(-4deg) translateX(-14px) scale(.96)}100%{opacity:1;transform:rotate(-4deg)}}
+@keyframes s2{0%,40%{opacity:.35;transform:translateX(14px) scale(.96)}55%,85%{opacity:1;transform:none}100%{opacity:.35;transform:translateX(14px) scale(.96)}}
+/* layout */
+main .wrap{padding-top:26px;padding-bottom:60px}
+.steps{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+.steps li{list-style:none;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-family:Kanit;font-size:14.5px;color:var(--ink2)}
+.steps li b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);font-size:13px}
+.steps li.on{color:var(--ink);border-color:var(--mint)}.steps li.on b{background:var(--mint);color:#fff}.steps li.dn b{background:var(--ok);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+.card h2{font-size:21px;margin:0 0 4px;display:flex;align-items:center;gap:10px}.card h2 .n{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#14b8a6,#0e7490);color:#fff;font-size:15px}
+.card .sub{color:var(--ink2);margin:0 0 16px;font-size:15px}
+.in2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:190px;border:2px dashed color-mix(in srgb,var(--mint) 55%,var(--line));border-radius:18px;padding:20px;cursor:pointer;background:color-mix(in srgb,var(--mint) 5%,transparent);transition:.2s}
+.drop:hover,.drop.ov{background:color-mix(in srgb,var(--mint) 12%,transparent);transform:translateY(-1px)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}.drop svg{width:46px;height:46px;color:var(--mint)}.drop b{font-family:Kanit;font-size:18px}.drop small{color:var(--ink2)}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:12px;padding:10px 16px;font-family:Kanit;font-weight:500;font-size:15px;cursor:pointer;background:var(--bg2);color:var(--ink);border:1px solid var(--line);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}.btn.p{background:linear-gradient(135deg,#14b8a6,#0e7490);color:#fff;border:0;box-shadow:0 12px 24px -12px rgba(14,148,136,.9)}.btn.g{background:linear-gradient(135deg,#10b981,#0b8a5a);color:#fff;border:0}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.priv{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink2);margin-top:12px}
+.priv svg{flex:none;width:20px;height:20px;color:var(--ok);margin-top:2px}
+/* grid preview */
+.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--ink2)}
+.f select,.f input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);font-size:15px}
+.num{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.num button{border:0;background:transparent;width:36px;height:38px;cursor:pointer;font-size:18px;color:var(--teal2)}.num button:hover{background:var(--bg2)}.num span{flex:1;text-align:center;font-family:Kanit;font-weight:600;color:var(--ink)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:6px 0 10px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.gridw{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:14px}
+table.g{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+table.g th,table.g td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 9px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+table.g thead th{position:sticky;top:0;z-index:2;background:var(--bg2);font-family:Kanit;font-weight:500;color:var(--ink2)}
+table.g td.rn{position:sticky;left:0;background:var(--bg2);color:var(--ink2);text-align:right;font-size:12px;z-index:1}
+tr.t-title td:not(.rn){background:var(--tTitle);color:var(--ink2)}tr.t-head td:not(.rn){background:var(--tHead);font-weight:600}tr.t-foot td:not(.rn){background:var(--tFoot);color:var(--ink2)}tr.t-tot td:not(.rn){background:var(--tTot)}
+td.mg{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--warn) 60%,transparent)}
+/* columns */
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.col{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.col .h{font-family:Kanit;font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.col small{color:var(--ink2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.col select{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--card);font-size:14px}
+.col.dim{border-left:4px solid #6366f1}.col.val{border-left:4px solid var(--mint)}.col.drop0{opacity:.55;border-left:4px solid #94a3b8}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.lvc{border:1px dashed var(--line);border-radius:14px;padding:10px 12px}.lvc b{font-family:Kanit;font-size:14px}.lvc small{display:block;color:var(--ink2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvc input{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--card)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg);font-size:14px;cursor:pointer}
+.opt input[type=checkbox]{width:18px;height:18px;accent-color:var(--mint);margin-top:3px;flex:none}.opt b{font-family:Kanit;font-weight:500}.opt small{display:block;color:var(--ink2);font-size:12.5px}
+.consts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+/* result */
+.res{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.chk li{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:8px 10px;border-radius:12px;background:var(--bg)}
+.chk li i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#fff}
+.chk li.ok i{background:var(--ok)}.chk li.no i{background:var(--bad)}.chk li.wn i{background:var(--warn)}
+.chk li small{display:block;color:var(--ink2);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{border-radius:14px;padding:10px 12px;background:var(--bg);border:1px solid var(--line)}.kpi span{font-size:12.5px;color:var(--ink2)}.kpi b{display:block;font-family:Kanit;font-size:22px}
+.meta{border-radius:14px;border:1px solid var(--line);padding:12px;background:var(--bg);font-size:14px}.meta dt{color:var(--ink2);font-size:12.5px}.meta dd{margin:0 0 8px;font-family:Kanit;font-weight:500}
+.notes{margin:10px 0 0;padding-left:20px;font-size:14px;color:var(--ink2)}.notes li{margin:2px 0}
+.msg{border-radius:14px;padding:12px 14px;font-size:14.5px;margin:10px 0;border:1px solid}
+.msg.w{background:color-mix(in srgb,var(--warn) 10%,transparent);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.msg.g{background:color-mix(in srgb,var(--ok) 10%,transparent);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.hide{display:none!important}
+table.g thead th input{width:100%;min-width:90px;border:1px dashed var(--line);border-radius:7px;padding:3px 6px;background:var(--card);font-family:Kanit;font-weight:500;font-size:13px;color:var(--ink)}
+table.g thead th input:focus{outline:2px solid var(--mint);border-style:solid}
+.hint{font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.foot{color:var(--ink2);font-size:13.5px;text-align:center;padding:24px 0 40px}
+@media(max-width:980px){.hgrid,.in2,.res{grid-template-columns:minmax(0,1fr)}.morph{display:none}.ctl,.consts{grid-template-columns:repeat(2,minmax(0,1fr))}.opts{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+ <nav class="nav"><a class="brand" href="guide.html"><img src="assets/guide/favicon.svg" alt="">คู่มือหน่วยงาน GD Catalog หนองบัวลำภู</a>
+  <span class="row"><a href="guide.html#tool">เครื่องมือตรวจไฟล์</a><a href="index.html">แดชบอร์ด</a></span></nav>
+ <div class="hgrid">
+  <div><span class="tag">🪄 ตัวแปลงไฟล์อัตโนมัติ</span>
+   <h1>เปลี่ยนตาราง Excel ที่จัดรูปแบบไว้<br>ให้เป็น <em>Machine Readable</em> ในคลิกเดียว</h1>
+   <p>ไฟล์ที่มีชื่อรายงานด้านบน หัวตารางหลายชั้น ผสานเซลล์ ปีกางเป็นคอลัมน์ ตัวเลขมีลูกน้ำ หรือคัดลอกตารางมาจาก Word/PDF ระบบจะจัดให้เป็นไฟล์ CSV ตามหลักเกณฑ์ พร้อมอัปโหลดขึ้น GD Catalog ทันที</p>
+   <div class="pts"><span>🔒 ประมวลผลในเครื่อง ไม่ส่งข้อมูลออก</span><span>📅 แปลงปีเป็น พ.ศ.</span><span>🧮 ไม่คำนวณค่าใหม่</span><span>📘 สร้าง Data Dictionary</span></div>
+  </div>
+  <div class="morph" aria-hidden="true">
+   <div class="sheet s1"><div class="sh"><span>ก่อน · ตารางรายงาน</span><span>✗</span></div><table>
+    <tr><td colspan="5" class="mg">ตาราง 3 จำนวนผู้มีงานทำ จำแนกตามเพศ</td></tr>
+    <tr><td rowspan="2">อำเภอ</td><td colspan="2" class="mg">2567</td><td colspan="2" class="mg">2568</td></tr>
+    <tr><td>ชาย</td><td>หญิง</td><td>ชาย</td><td>หญิง</td></tr>
+    <tr><td>เมือง</td><td class="bad">12,450</td><td class="bad">11,802</td><td class="bad">12,610</td><td>-</td></tr>
+    <tr><td>นากลาง</td><td class="bad">๘,๒๐๔</td><td>7,955</td><td>8,330</td><td>8,014</td></tr>
+    <tr><td colspan="5" style="color:#8a6a2a">ที่มา: สำนักงานสถิติจังหวัด</td></tr></table></div>
+   <div class="arrow"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+   <div class="sheet s2"><div class="sh"><span>หลัง · Machine Readable</span><span>✓</span></div><table>
+    <tr style="font-weight:700;background:#e6f6f4"><td>ปี</td><td>อำเภอ</td><td>เพศ</td><td>จำนวน</td></tr>
+    <tr><td>2567</td><td>เมือง</td><td>ชาย</td><td>12450</td></tr><tr><td>2567</td><td>เมือง</td><td>หญิง</td><td>11802</td></tr>
+    <tr><td>2567</td><td>นากลาง</td><td>ชาย</td><td>8204</td></tr><tr><td>2568</td><td>เมือง</td><td>ชาย</td><td>12610</td></tr><tr><td>2568</td><td>เมือง</td><td>หญิง</td><td>0</td></tr></table></div>
+  </div>
+ </div>
+</div></header>
+
+<main><div class="wrap">
+ <ol class="steps" id="steps"><li class="on"><b>1</b>นำเข้าไฟล์</li><li><b>2</b>ตรวจโครงสร้างตาราง</li><li><b>3</b>กำหนดคอลัมน์</li><li><b>4</b>ดาวน์โหลดไฟล์</li></ol>
+
+ <section class="card" id="c1"><h2><span class="n">1</span>นำเข้าไฟล์หรือวางตาราง</h2><p class="sub">รองรับ Excel (.xlsx .xls .ods) และ CSV ถ้ามีแต่ไฟล์ PDF หรือ Word ให้คัดลอกตาราง แล้ววางในช่องด้านขวา</p>
+  <div class="in2">
+   <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.ods,.csv,.tsv,.txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><b>ลากไฟล์มาวาง หรือคลิกเลือกไฟล์</b><small id="fname">Excel · CSV · ไม่เกิน 30 MB</small></label>
+   <div><textarea id="paste" placeholder="วางตารางที่คัดลอกจาก Word, PDF, เว็บไซต์ หรือ Excel ที่นี่ (Ctrl+V)"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" id="pasteGo" type="button">ใช้ตารางที่วาง</button><button class="btn" id="demo" type="button">ลองกับไฟล์ตัวอย่าง</button></div></div>
+  </div>
+  <div class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>ไฟล์ถูกอ่านและแปลงในเบราว์เซอร์ของท่านเท่านั้น ไม่มีการอัปโหลดไปที่ใด และระบบไม่คำนวณหรือสร้างค่าตัวเลขใหม่ ใช้เฉพาะค่าที่มีในไฟล์</span></div>
+ </section>
+
+ <section class="card hide" id="c2"><h2><span class="n">2</span>ตรวจโครงสร้างตาราง</h2><p class="sub">ระบบเดาตำแหน่งชื่อรายงาน หัวตาราง และหมายเหตุท้ายตารางให้แล้ว ถ้าไม่ตรงปรับได้ด้วยปุ่ม − / +</p>
+  <div class="ctl">
+   <label class="f">แผ่นงาน (Sheet)<select id="sheet"></select></label>
+   <div class="f">หัวตารางเริ่มที่แถว<div class="num"><button type="button" data-n="hs" data-d="-1">−</button><span id="hs">1</span><button type="button" data-n="hs" data-d="1">+</button></div></div>
+   <div class="f">จำนวนแถวหัวตาราง (0 = ไม่มีหัว)<div class="num"><button type="button" data-n="hn" data-d="-1">−</button><span id="hn">1</span><button type="button" data-n="hn" data-d="1">+</button></div></div>
+   <div class="f">ข้อมูลสิ้นสุดที่แถว<div class="num"><button type="button" data-n="de" data-d="-1">−</button><span id="de">1</span><button type="button" data-n="de" data-d="1">+</button></div></div>
+  </div>
+  <div class="leg"><span><i style="background:var(--tTitle)"></i>ชื่อรายงาน (ตัดออก)</span><span><i style="background:var(--tHead)"></i>หัวตาราง</span><span><i style="background:var(--tTot)"></i>แถวรวม</span><span><i style="background:var(--tFoot)"></i>หมายเหตุ/ที่มา (ตัดออก)</span><span><i style="box-shadow:inset 0 0 0 2px var(--warn)"></i>เซลล์ผสาน</span></div>
+  <div class="gridw"><table class="g" id="raw"></table></div>
+  <div id="found"></div>
+  <div class="opts" id="o2">
+   <label class="opt hide" id="oBlocksW"><input type="checkbox" id="oBlocks" checked><span><b id="oBlocksT">รวมตารางย่อยทั้งหมดในแผ่นนี้</b><small>ตารางที่มีหัวคอลัมน์เหมือนกันซ้อนกันหลายชุด จะรวมเป็นไฟล์เดียว และย้ายชื่อตารางย่อยไปเป็นคอลัมน์</small></span></label>
+   <label class="opt hide" id="oSheetsW"><input type="checkbox" id="oSheets"><span><b id="oSheetsT">รวมทุกแผ่นงานที่หัวตารางเหมือนกัน</b><small>เพิ่มคอลัมน์ “แผ่นงาน” บอกว่าแถวมาจากแผ่นใด</small></span></label>
+  </div>
+ </section>
+
+ <section class="card hide" id="c3"><h2><span class="n">3</span>กำหนดคอลัมน์</h2><p class="sub">“มิติ” คือคอลัมน์ที่บอกว่าข้อมูลเป็นของใคร/อะไร เช่น อำเภอ ประเภท ส่วน “ค่าข้อมูล” คือคอลัมน์ตัวเลข ถ้ามีหลายคอลัมน์ ระบบจะเรียงลงมาเป็นแถว และย้ายชื่อหัวคอลัมน์ไปเป็นคอลัมน์ใหม่</p>
+  <div class="cols" id="cols"></div>
+  <div class="opts">
+   <label class="opt"><input type="checkbox" id="oFill" checked><span><b>เติมค่าซ้ำในเซลล์ว่างของคอลัมน์มิติ</b><small>แทนเซลล์ผสาน เช่น ชื่ออำเภอที่เขียนไว้แถวแรกของกลุ่ม</small></span></label>
+   <label class="opt"><input type="checkbox" id="oZero" checked><span><b>ช่องว่าง / “-” / n.a. ใส่ 0</b><small>ตามแนวทาง ถ้าไม่มีข้อมูลให้ใส่ 0 (ถ้าไม่เลือก จะเว้นว่าง)</small></span></label>
+   <label class="opt"><input type="checkbox" id="oTot"><span><b>ตัดแถวรวม / ยอดรวมออก</b><small>ปกติเก็บไว้เป็นหมวด “รวม” ได้ เลือกเมื่อไม่ต้องการแถวรวมในไฟล์</small></span></label>
+   <label class="opt hide" id="oHierW"><input type="checkbox" id="oHier" checked><span><b>แยกลำดับชั้นของรายการ</b><small id="oHierS">รายการที่ย่อหน้า/มีหัวข้อย่อย จะมีคอลัมน์ “หมวดระดับ” บอกว่าอยู่ใต้หมวดใด</small></span></label>
+   <label class="opt" style="cursor:default"><span style="width:100%"><b>รูปแบบผลลัพธ์</b><select id="oLay" style="width:100%;margin-top:6px;border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--card)"><option value="auto">อัตโนมัติ (แนะนำ)</option><option value="long">เรียงลงเป็นแถว (long) — 1 แถว = 1 ค่า</option><option value="wide">คงคอลัมน์ตัวเลขแยกกัน (แต่ละคอลัมน์คือตัวชี้วัด)</option></select></span></label>
+  </div>
+  <div class="consts">
+   <label class="f">คอลัมน์ “จังหวัด”<input id="kProv" value="" placeholder="เว้นว่างถ้าไม่ต้องการ"></label>
+   <label class="f">ปีของข้อมูล (ถ้าตารางไม่มีปี)<input id="kYear" inputmode="numeric" placeholder="เช่น 2568"></label>
+   <label class="f">หน่วยนับ<input id="kUnit" placeholder="เช่น คน, บาท, ไร่"></label>
+   <label class="f">แหล่งที่มา<input id="kSrc" placeholder="เช่น สำนักงานสถิติจังหวัดหนองบัวลำภู"></label>
+   <label class="f" style="grid-column:1/-1">เก็บเฉพาะแถวที่มีคำว่า (ไม่บังคับ)<input id="kFilt" placeholder="เช่น หนองบัวลำภู หรือ NONG BUA — ใช้เมื่อไฟล์มีหลายจังหวัด/หลายพื้นที่"></label>
+  </div>
+ </section>
+
+ <section class="card hide" id="c4"><h2><span class="n">4</span>ผลลัพธ์และดาวน์โหลด</h2><p class="sub">ตรวจตัวอย่างข้อมูลด้านล่าง ถ้าถูกต้องให้ดาวน์โหลดไฟล์ไปอัปโหลดเป็นทรัพยากรบน GD Catalog</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="res">
+   <div><div class="gridw" style="max-height:470px"><table class="g" id="out"></table></div><p class="hint">✎ แก้ชื่อคอลัมน์ได้ที่หัวตารางด้านบน</p><div id="fnotes"></div><ul class="notes" id="notes"></ul></div>
+   <div><h3 style="font-size:16px;margin:0 0 8px">ตรวจตามหลักเกณฑ์ Machine Readable</h3><ul class="chk" id="chk"></ul>
+    <div class="row" style="margin-top:14px"><button class="btn p" id="dl" type="button">⬇ ดาวน์โหลดไฟล์ CSV</button><button class="btn" id="dd" type="button">📘 Data Dictionary</button></div>
+    <dl class="meta" style="margin-top:14px" id="meta"></dl></div>
+  </div>
+ </section>
+</div></main>
+<div class="foot">© 2569 สำนักงานสถิติจังหวัดหนองบัวลำภู · <a href="guide.html">คู่มือหน่วยงาน</a> · <a href="index.html">แดชบอร์ดติดตามสถานะข้อมูล</a></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const colName=c=>{let s='';c++;while(c){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=Math.floor((c-1)/26)}return s};
+const decCol=a=>[...a].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1;
+const unx=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+
+/* ================= readers ================= */
+let XL=null;
+const loadXL=()=>XL||(XL=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=()=>window.XLSX?ok(window.XLSX):no(new Error('xlsx'));s.onerror=()=>{XL=null;no(new Error('xlsx'))};document.head.appendChild(s)}));
+const parseDelim=(txt,d)=>{const R=[];let row=[],cur='',q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"'&&cur.trim()==='')q=true,cur='';else if(c===d){row.push(cur);cur=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(cur);R.push(row);row=[];cur=''}else cur+=c}if(cur!==''||row.length){row.push(cur);R.push(row)}return R};
+const sniff=txt=>{const l=txt.split(/\r?\n/).slice(0,30).join('\n');const t=(l.match(/\t/g)||[]).length,c=(l.match(/,/g)||[]).length,s=(l.match(/;/g)||[]).length;return t>=c&&t>=s&&t?'\t':s>c?';':','};
+const decodeTxt=buf=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(buf).replace(/^\uFEFF/,'')}catch(e){return new TextDecoder('windows-874').decode(buf)}};
+// indentation (Excel "Increase Indent") is not exposed by SheetJS: read it from the package directly
+function xlsxIndents(X,u8){try{const z=X.CFB.read(u8,{type:'array'});const get=p=>{const f=X.CFB.find(z,'/'+p);return f&&f.content?new TextDecoder().decode(f.content):''};
+ const st=get('xl/styles.xml');const sec=(st.match(/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/)||[])[1]||'';
+ const xfs=[...sec.matchAll(/<xf\b[^>]*?(?:\/>|>([\s\S]*?)<\/xf>)/g)].map(m=>{const a=(m[1]||'').match(/indent="(\d+)"/);return a?+a[1]:0});
+ if(!xfs.some(Boolean))return{};
+ const wb=get('xl/workbook.xml'),rel=get('xl/_rels/workbook.xml.rels');const rid={};
+ for(const m of rel.matchAll(/<Relationship\b[^>]*>/g)){const id=(m[0].match(/Id="([^"]+)"/)||[])[1],t=(m[0].match(/Target="([^"]+)"/)||[])[1];if(id&&t)rid[id]=t.replace(/^\//,'').replace(/^(?!xl\/)/,'xl/')}
+ const out={};for(const m of wb.matchAll(/<sheet\b[^>]*>/g)){const nm=(m[0].match(/name="([^"]+)"/)||[])[1],id=(m[0].match(/r:id="([^"]+)"/)||[])[1];const xml=get(rid[id]||'');if(!xml)continue;const I={};
+  for(const c of xml.matchAll(/<c r="([A-Z]+)(\d+)"([^>]*)>/g)){const sm=c[3].match(/\ss="(\d+)"/);const ind=sm?xfs[+sm[1]]:0;if(ind)I[(+c[2]-1)+':'+decCol(c[1])]=ind}
+  out[unx(nm)]=I}return out}catch(e){return{}}}
+function sheetRows(X,ws){const rg=X.utils.decode_range(ws['!ref']);const R=[];const dense=Array.isArray(ws);
+ for(let r=rg.s.r;r<=rg.e.r;r++){const row=[];for(let c=rg.s.c;c<=rg.e.c;c++){const cell=dense?(ws[r]||[])[c]:ws[X.utils.encode_cell({r,c})];let v='';
+  if(cell){if(cell.t==='n'){const z=String(cell.z||'');v=(/%/.test(z)||(z&&z!=='General'&&X.SSF.is_date(z)))?(cell.w??X.utils.format_cell(cell)):String(cell.v)}else if(cell.t==='e')v='';else v=cell.w??String(cell.v??'')}row.push(v)}R.push(row)}return R}
+// a sheet = {name, R:[[raw string]], M:[{s:{r,c},e:{r,c}}], I:{'r:c':indent}}
+async function readFile(f){const buf=await f.arrayBuffer();
+ if(/\.(xlsx|xls|ods|xlsm)$/i.test(f.name)){const X=await loadXL();const u8=new Uint8Array(buf);const wb=X.read(u8,{type:'array',cellDates:false});const IND=/\.xls[xm]$/i.test(f.name)?xlsxIndents(X,u8):{};
+  const sh=[];for(const n of wb.SheetNames){const ws=wb.Sheets[n];if(!ws||!ws['!ref'])continue;const R=sheetRows(X,ws);
+   if(!R.some(r=>r.some(v=>v.trim())))continue;const rg=X.utils.decode_range(ws['!ref']);
+   const M=(ws['!merges']||[]).map(m=>({s:{r:m.s.r-rg.s.r,c:m.s.c-rg.s.c},e:{r:m.e.r-rg.s.r,c:m.e.c-rg.s.c}}));
+   const I={};for(const [k,v] of Object.entries(IND[n]||{})){const [r,c]=k.split(':').map(Number);I[(r-rg.s.r)+':'+(c-rg.s.c)]=v}
+   sh.push(...splitSide({name:n,R,M,I}))}
+  return{name:f.name,sheets:sh}}
+ const txt=decodeTxt(buf);return{name:f.name,sheets:splitSide({name:'ข้อมูล',R:parseDelim(txt,sniff(txt)),M:[],I:{}})}}
+// two tables placed side by side (separated by an empty column) become two entries
+function splitSide(sh){const R=sh.R,W=Math.max(0,...R.map(r=>r.length));const has=c=>R.some(r=>String(r[c]??'').trim());
+ const seg=[];let st=-1;for(let c=0;c<=W;c++){if(c<W&&has(c)){if(st<0)st=c}else if(st>=0){seg.push([st,c-1]);st=-1}}
+ const numCols=([a,b])=>{let n=0;for(let c=a;c<=b;c++)if(R.filter(r=>isNum(r[c])).length>=2)n++;return n};
+ const big=seg.filter(g=>g[1]-g[0]>=1&&numCols(g)>=2);if(big.length<2)return[sh];
+ const groups=big.map(g=>[g[0],g[1]]);for(const g of seg){if(big.includes(g))continue;const t=groups.find(x=>x[0]>g[1])||groups[groups.length-1];t[0]=Math.min(t[0],g[0]);t[1]=Math.max(t[1],g[1])}
+ return groups.map(([a,b],i)=>({name:sh.name+' (ตาราง '+(i+1)+')',R:R.map(r=>r.slice(a,b+1)),M:sh.M.filter(m=>m.s.c>=a&&m.e.c<=b).map(m=>({s:{r:m.s.r,c:m.s.c-a},e:{r:m.e.r,c:m.e.c-a}})),
+  I:Object.fromEntries(Object.entries(sh.I).filter(([k])=>{const c=+k.split(':')[1];return c>=a&&c<=b}).map(([k,v])=>{const [r,c]=k.split(':').map(Number);return[r+':'+(c-a),v]}))}))}
+
+/* ================= text & number rules ================= */
+const TD='๐๑๒๓๔๕๖๗๘๙';
+const clean=v=>String(v??'').replace(/[\u00A0\u200B\u2007\u202F\u3000]/g,' ').replace(/[๐-๙]/g,d=>TD.indexOf(d)).replace(/\s+/g,' ').trim();
+const leadOf=v=>{const m=String(v??'').replace(/\t/g,'    ').match(/^[\s\u00A0\u3000]*/);return m?m[0].length:0};
+const toBE=y=>{y=+y;return y<2400?y+543:y};
+const SEX=/^(ชาย|หญิง|รวม|ทั้งหมด|ทั้งสิ้น|male|female|total|men|women)$/i;
+const TOT=/^(รวม|รวมทั้งสิ้น|รวมทั้งหมด|ยอดรวม|ทั้งหมด|ทั้งสิ้น|total|grand total|รวมทั้งจังหวัด|รวมทั้งประเทศ|ทั่วราชอาณาจักร|whole kingdom)\b/i;
+const FOOT=/^(ที่มา|แหล่งที่มา|หมายเหตุ|source|sources|note|notes|หมายเหต|\*|ข้อมูล\s*ณ|จัดทำโดย|ปรับปรุงล่าสุด|remark)/i;
+const NA=/^(-+|–|—|\.+|n\.?\/?a\.?|na|ไม่มีข้อมูล|ไม่มี|x|…)$/i;
+const UNITRX=/(บาท|baht|คน|person|ราย|ไร่|rai|ครัวเรือน|household|ร้อยละ|percent|%|ตัน|ton|กิโล|กก\.|ลิตร|litre|liter|หลัง|แห่ง|ล้าน|million|thousand|พัน|หน่วย|unit|คัน|ตัว|ครั้ง|เมตร|กม\.|km|usd|ดอลลาร์)/i;
+const numClean=v=>{let s=clean(v);if(!s)return{t:'empty'};if(NA.test(s))return{t:'na'};
+ s=s.replace(/\s*[*¹²³†‡]+$/,'').replace(/^(฿|\$|THB)\s*/i,'').replace(/\s*(บาท|คน|ราย|ไร่|ครัวเรือน|แห่ง|%|ร้อยละ)$/,'').replace(/\s+/g,'');
+ if(/^[-+]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(s))return{t:'num',v:s.replace(/,/g,'').replace(/^\+/,'')};
+ if(/^[-+]?\.\d+$/.test(s))return{t:'num',v:s.replace(/^\+/,'').replace(/^(-?)\./,'$10.')};return{t:'text'}};
+const isNum=v=>numClean(v).t==='num';
+const yearish=v=>/^(?:ปี\s*)?(?:พ\.?\s*ศ\.?\s*|ค\.?\s*ศ\.?\s*)?((?:19|20|24|25)\d\d)\s*[rpe*]?$/i.test(clean(v));
+const MTH=[['มกราคม','ม.ค.','january','jan'],['กุมภาพันธ์','ก.พ.','february','feb'],['มีนาคม','มี.ค.','march','mar'],['เมษายน','เม.ย.','april','apr'],['พฤษภาคม','พ.ค.','may','may'],['มิถุนายน','มิ.ย.','june','jun'],['กรกฎาคม','ก.ค.','july','jul'],['สิงหาคม','ส.ค.','august','aug'],['กันยายน','ก.ย.','september','sep'],['ตุลาคม','ต.ค.','october','oct'],['พฤศจิกายน','พ.ย.','november','nov'],['ธันวาคม','ธ.ค.','december','dec']];
+const MRX=MTH.map(([f,a,e,e3])=>new RegExp('(?<![ก-๙])(?:'+f+'|'+a.replace(/\./g,'\\.?')+')(?![ก-๙])|\\b(?:'+e+'|'+e3+'\\.?)\\b','i'));
+const unitIn=s=>{s=String(s||'');let m=s.match(/หน่วย(?:นับ)?\s*[:：]\s*([^|()]{1,30})/);if(m)return m[1].trim();for(const g of s.matchAll(/\(([^()]{1,50})\)/g))if(UNITRX.test(g[1])&&!/(19|20|25)\d\d/.test(g[1]))return g[1].replace(/^หน่วย\s*[:：]?\s*/,'').trim();return''};
+const RANGEWORD=/ไม่เกิน|ขึ้นไป|ต่ำกว่า|มากกว่า|น้อยกว่า|ระหว่าง|\d\s*[-–~]\s*\d|under|over|below|above/i;
+function parseHead(v){let s=clean(v);const o={raw:s};if(!s)return o;
+ s=s.replace(/\(([^()]{1,50})\)/g,(m,g)=>{if(UNITRX.test(g)&&!/(19|20|25)\d\d/.test(g)){o.unit=g.replace(/^หน่วย\s*[:：]?\s*/,'').trim();return' '}return m});
+ s=s.replace(/หน่วย(?:นับ)?\s*[:：]\s*(\S+)/,(m,g)=>{o.unit=o.unit||g;return' '});
+ s=s.replace(/(?:ไตรมาส(?:ที่)?\s*|(?<![A-Za-z])Q\s*)([1-4])(?!\d)/i,(m,g)=>{o.q=+g;return' '});
+ let thM=false;for(let i=0;i<12;i++){const m=s.match(MRX[i]);if(m){o.m=i+1;thM=/[ก-๙]/.test(m[0]);s=s.replace(MRX[i],' ');break}}
+ if(!RANGEWORD.test(o.raw)){s=s.replace(/(?<![\d.,])((?:19|20|24|25)\d\d)(?:\s*([rpe])(?![a-z]))?(?![\d.,])/i,(m,y,x)=>{const b=toBE(y);if(b<2480||b>2600)return m;o.y=b;if(x)o.sfx=x.toLowerCase();return' '})}
+ if(o.m&&!o.y){s=s.replace(/(?<!\d)(\d{2})(?!\d)/,(m,yy)=>{o.y=thM?2500+(+yy):2000+(+yy)+543;return' '})}
+ if(o.y||o.m||o.q){const pw=s.match(/(ปีงบประมาณ|ปีการศึกษา)/);if(pw)o.yName=pw[1];s=s.replace(/(?<![ก-๙])(ปีงบประมาณ|ปีการศึกษา|ปี|พ\.\s*ศ\.?|ค\.\s*ศ\.?|เดือน|ไตรมาสที่|ไตรมาส)(?![ก-๙])|\b(fy|year|month|quarter)\b/gi,' ')}
+ let rest=s.replace(/[\s\-–—\/,:;|]+/g,' ').trim();if(rest&&SEX.test(rest)&&(o.y||o.m||o.q)){o.sex=rest;rest=''}
+ o.rest=rest;return o}
+const SFX={p:'เบื้องต้น',r:'ปรับปรุง',e:'ประมาณการ'};
+const MNAME=MTH.map(m=>m[0]);
+
+/* ================= state ================= */
+const S={book:null,si:0,P:null,hs:0,hn:1,de:null,blocks:[],roles:[],ren:{},out:null,cache:{}};
+
+function prep(i){if(S.cache[i])return S.cache[i];const sh=S.book.sheets[i];
+ let RAW=sh.R.map(r=>r.slice());const W0=Math.max(1,...RAW.map(r=>r.length));RAW=RAW.map(r=>{while(r.length<W0)r.push('');return r});
+ let R=RAW.map(r=>r.map(clean)),LV=RAW.map((r,ri)=>r.map((v,c)=>((sh.I[ri+':'+c]||0)*100)+leadOf(v)));
+ const mg=new Set();for(const m of sh.M){const v=(R[m.s.r]||[])[m.s.c]||'';for(let r=m.s.r;r<=m.e.r;r++)for(let c=m.s.c;c<=m.e.c;c++){if(!R[r])continue;if(r!==m.s.r||c!==m.s.c){R[r][c]=v;mg.add(r+':'+c)}}}
+ const keep=[...Array(W0).keys()].filter(c=>R.some(r=>r[c]));R=R.map(r=>keep.map(c=>r[c]));LV=LV.map(r=>keep.map(c=>r[c]));
+ const mgs=new Set();mg.forEach(k=>{const [r,c]=k.split(':').map(Number);const nc=keep.indexOf(c);if(nc>=0)mgs.add(r+':'+nc)});
+ return S.cache[i]={name:sh.name,R,LV,mgs,merges:sh.M.length,W:keep.length,ind:Object.keys(sh.I).length}}
+
+const kind=r=>{let ne=0,nums=0,yrs=0;for(const v of r){if(!v)continue;ne++;if(yearish(v))yrs++;else if(isNum(v))nums++}return{ne,nums,yrs}};
+const isYearRow=r=>{const k=kind(r);return k.yrs>=2&&k.nums===0};
+function guess(P){const R=P.R,n=R.length,W=P.W;const K=R.map(kind);
+ const isData=i=>{const k=K[i],f=R[i].find(Boolean)||'';return (k.nums>=1||(k.yrs>=1&&k.ne<=2&&W<=3))&&!isYearRow(R[i])&&!(FOOT.test(f)&&k.nums===0)&&(k.ne>=Math.min(W,Math.max(2,Math.ceil(W*.3)))||W<=2)};
+ let fd=-1;for(let i=0;i<n;i++)if(isData(i)&&(i+1>=n||isData(i+1)||!R[i+1].some(Boolean)||!isData(i+1)&&i+2<n&&isData(i+2))){fd=i;break}
+ if(fd<0)fd=0;const one=i=>{const v=R[i].filter(Boolean);return new Set(v).size===1};
+ while(fd>1&&K[fd-1].ne&&one(fd-1)&&!isData(fd-1)&&K[fd-2].ne>=2&&!one(fd-2)&&!isData(fd-2)&&(R[fd-1].find(Boolean)||'').length<=40&&R[fd-1][0])fd--;
+ let hs=fd;while(hs>0){const k=K[hs-1];if(!k.ne||isData(hs-1))break;const f=R[hs-1].find(Boolean);if(one(hs-1)&&(W>2||f.length>20||k.ne>1))break;if(FOOT.test(f))break;hs--;if(fd-hs>=4)break}
+ return{hs,hn:fd-hs}}
+function findBlocks(P,hs,hn,de){const R=P.R,n=R.length;const sig=i=>JSON.stringify(R.slice(i,i+hn));const H=[hs];
+ if(hn>0&&$('#oBlocks').checked){const s0=sig(hs);for(let i=hs+hn;i<=n-hn;i++)if(R[i].some(Boolean)&&sig(i)===s0){H.push(i);i+=hn-1}}
+ const B=[];for(let k=0;k<H.length;k++){const st=H[k]+hn,lim=k+1<H.length?H[k+1]-1:n-1;let d1=st-1,blank=0;
+  for(let i=st;i<=lim;i++){const r=R[i];if(!r.some(Boolean)){if(++blank>=2&&H.length===1&&d1>=st)break;continue}blank=0;const f=r.find(Boolean);const k2=kind(r);if(FOOT.test(f)&&k2.nums===0)break;if(k2.nums>0)d1=i}
+  if(H.length===1&&de!=null)d1=Math.max(st-1,Math.min(de,n-1));B.push({h:H[k],d0:st,d1,lim})}
+ const txt=r=>[...new Set(r.filter(Boolean))].join(' ');
+ B.forEach((b,k)=>{const a=k?B[k-1].d1+1:0;b.titles=[];b.notes=[];b.trows=[];for(let i=a;i<b.h;i++){const r=R[i];if(!r.some(Boolean))continue;const t=txt(r);if(FOOT.test(t)){if(k)B[k-1].notes.push(t);else b.notes.push(t)}else{b.titles.push(t);b.trows.push(i)}}});
+ const L=B[B.length-1];for(let i=L.d1+1;i<n;i++){const r=R[i];if(r.some(Boolean))L.notes.push(txt(r))}
+ return B}
+function partsOf(P,hs,hn){const W=P.W,H=[];for(let l=0;l<hn;l++)H.push(P.R[hs+l].slice());
+ for(let l=0;l<H.length-1;l++){let carry='';for(let c=0;c<W;c++){if(H[l][c])carry=H[l][c];else if(carry&&H.slice(l+1).some(h=>h[c]))H[l][c]=carry;else carry=''}}
+ return[...Array(W).keys()].map(c=>{const p=H.map(h=>h[c]).filter(Boolean);return p.filter((x,i)=>p.indexOf(x)===i)})}
+function rowsOf(P,B){const o=[];for(const b of B)for(let i=b.d0;i<=b.d1;i++)if(P.R[i].some(Boolean))o.push(i);return o}
+function guessRoles(P,parts,rows){return parts.map((p,c)=>{const v=rows.map(i=>P.R[i][c]).filter(Boolean);const nn=v.filter(isNum).length;const nm=p.join(' ');
+ if(!v.length)return'drop';if(v.every(yearish)&&new Set(v).size<v.length)return'dim';if(/^(ลำดับ|ลำดับที่|ที่|no\.?|#)$/i.test(nm)&&nn>=v.length*.8)return'drop';
+ if(p.some(x=>{const h=parseHead(x);return h.y||h.m||h.q}))return'val';
+ if(/รหัส|code|^ปี|ปีงบ|เดือน|ไตรมาส|หน่วย|year|month/i.test(nm))return'dim';
+ return nn/v.length>=.6?'val':'dim'})}
+
+/* ================= load & layout ================= */
+function loadSheet(i){S.si=i;for(const [id,k] of [['kUnit','aU'],['kSrc','aS'],['kProv','aP']])if(S[k]!=null&&$('#'+id).value===S[k])$('#'+id).value='';S.P=prep(i);const g=guess(S.P);S.hs=g.hs;S.hn=g.hn;S.de=null;S.ren={};relayout(true)}
+function relayout(fresh){const P=S.P;S.blocks=findBlocks(P,S.hs,S.hn,S.de);S.parts=partsOf(P,S.hs,S.hn);const rows=rowsOf(P,S.blocks);S.roles=guessRoles(P,S.parts,rows);
+ if(fresh){const tx=S.blocks.flatMap(b=>b.titles).concat(S.blocks.flatMap(b=>b.notes)).join(' | ');const u=unitIn(S.blocks[0].titles.join(' | '));if(u&&!$('#kUnit').value&&S.blocks.every(b=>unitIn(b.titles.join(' '))===u))$('#kUnit').value=S.aU=u;
+  if(!$('#kProv').value&&S.blocks.length<2&&/หนองบัวลำภู/.test(S.blocks[0].titles.join(' ')))$('#kProv').value=S.aP='หนองบัวลำภู';
+  const sm=tx.match(/(?:ที่มา|แหล่งที่มา|source)\s*[:：]\s*([^|]{3,90})/i);if(sm&&!$('#kSrc').value)$('#kSrc').value=S.aS=sm[1].trim()}
+ // same-structure sheets
+ const sig=JSON.stringify(S.parts);S.same=S.book.sheets.map((_,j)=>j).filter(j=>{if(j===S.si)return true;const Q=prep(j);if(Q.W!==P.W)return false;const g=guess(Q);return g.hn===S.hn&&JSON.stringify(partsOf(Q,g.hs,g.hn))===sig});
+ renderRaw();renderCols();schedule(0)}
+
+function renderRaw(){const P=S.P,R=P.R,W=P.W,lim=Math.min(R.length,400);const cls=new Array(R.length).fill('t-foot');
+ for(const b of S.blocks){b.trows.forEach(i=>cls[i]='t-title');for(let i=b.h;i<b.h+S.hn;i++)cls[i]='t-head';for(let i=b.d0;i<=b.d1;i++)cls[i]=R[i].some((v,j)=>j<3&&TOT.test(v))?'t-tot':''}
+ let h='<thead><tr><th></th>'+[...Array(W).keys()].map(c=>'<th>'+colName(c)+'</th>').join('')+'</tr></thead><tbody>';
+ for(let i=0;i<lim;i++){const r=R[i];const lv=P.LV[i].find((x,c)=>r[c])||0;
+  h+='<tr class="'+cls[i]+'"><td class="rn">'+(i+1)+'</td>'+r.map((v,c)=>'<td'+(P.mgs.has(i+':'+c)?' class="mg"':'')+' title="'+esc(v)+'">'+(c===0&&lv&&v?'<span style="display:inline-block;width:'+Math.min(60,(lv>=100?Math.floor(lv/100)*12:lv*4))+'px"></span>':'')+esc(v)+'</td>').join('')+'</tr>'}
+ if(R.length>lim)h+='<tr><td class="rn">…</td><td colspan="'+W+'">แสดง '+lim+' จาก '+R.length.toLocaleString()+' แถว</td></tr>';
+ $('#raw').innerHTML=h+'</tbody>';$('#hs').textContent=S.hs+1;$('#hn').textContent=S.hn;$('#de').textContent=S.blocks.length>1?'อัตโนมัติ':(S.blocks[0].d1+1);
+ const B=S.blocks,f=[];const t0=B[0].titles.length;if(t0)f.push('ชื่อรายงานด้านบน '+t0+' แถว');if(S.hn>1)f.push('หัวตาราง '+S.hn+' ชั้น');if(!S.hn)f.push('ไม่มีหัวตาราง');if(P.merges)f.push('เซลล์ผสาน '+P.merges+' จุด');
+ if(B.length>1)f.push('ตารางย่อยซ้อนกัน '+B.length+' ชุดในแผ่นเดียว');const nn=B.reduce((a,b)=>a+b.notes.length,0);if(nn)f.push('หมายเหตุ/ที่มา '+nn+' แถว');if(P.ind)f.push('รายการย่อหน้าเป็นลำดับชั้น');
+ $('#found').innerHTML=f.length?'<div class="msg w">พบสิ่งที่ไม่เป็นไปตามหลักเกณฑ์: '+esc(f.join(' · '))+' ระบบจะจัดการให้ในขั้นต่อไป</div>':'<div class="msg g">โครงสร้างตารางเรียบร้อยดี</div>';
+ const nb=findBlocksCount();$('#oBlocksW').classList.toggle('hide',nb<2);$('#oBlocksT').textContent='รวมตารางย่อยทั้งหมดในแผ่นนี้ ('+nb+' ชุด)';
+ $('#oSheetsW').classList.toggle('hide',S.same.length<2);$('#oSheetsT').textContent='รวมทุกแผ่นงานที่หัวตารางเหมือนกัน ('+S.same.length+' แผ่น)'}
+function findBlocksCount(){if(!S.hn)return 1;const R=S.P.R,s0=JSON.stringify(R.slice(S.hs,S.hs+S.hn));let n=0;for(let i=0;i<=R.length-S.hn;i++)if(R[i].some(Boolean)&&JSON.stringify(R.slice(i,i+S.hn))===s0){n++;i+=S.hn-1}return n}
+
+function renderCols(){const P=S.P,rows=rowsOf(P,S.blocks);
+ $('#cols').innerHTML=S.parts.map((p,c)=>{const ex=rows.slice(0,40).map(i=>P.R[i][c]).filter(Boolean).slice(0,3).join(' · ');const r=S.roles[c];
+  return '<div class="col '+(r==='val'?'val':r==='dim'?'dim':'drop0')+'"><div class="h" title="'+esc(p.join(' › '))+'">'+colName(c)+' · '+esc(p.join(' › ')||'(ไม่มีหัว)')+'</div><small>'+esc(ex||'—')+'</small>'
+   +'<select data-c="'+c+'"><option value="dim"'+(r==='dim'?' selected':'')+'>มิติ (เก็บเป็นคอลัมน์)</option><option value="val"'+(r==='val'?' selected':'')+'>ค่าข้อมูล (ตัวเลข)</option><option value="drop"'+(r==='drop'?' selected':'')+'>ไม่ใช้คอลัมน์นี้</option></select></div>'}).join('')}
+
+/* ================= transform (structure only, never computes values) ================= */
+function plan(P,parts,roles,B,hn){const dims=roles.map((r,c)=>r==='dim'?c:-1).filter(c=>c>=0),vals=roles.map((r,c)=>r==='val'?c:-1).filter(c=>c>=0);
+ const rows=rowsOf(P,B);const R=P.R;
+ // dims: names + period split
+ const used={};const uniq=n=>{used[n]=(used[n]||0)+1;return used[n]>1?n+'_'+used[n]:n};
+ const D=dims.map(c=>{let nm=(parts[c]||[]).join(' ').replace(/\s*\([^)]*\)\s*$/,'').trim();if(!nm)nm=hn?'รายการ':'คอลัมน์'+colName(c);
+  const v=rows.map(i=>R[i][c]).filter(Boolean);const ph=v.map(parseHead);const per=v.length&&ph.every(h=>h.y&&!h.rest)&&!/รหัส|code/i.test(nm);
+  if(per){const any=k=>ph.some(h=>h[k]);return{c,per:true,cols:{y:/ปี/.test(nm)?nm:(ph.find(h=>h.yName)||{}).yName||'ปี',m:any('m')?'เดือน':null,q:any('q')?'ไตรมาส':null,s:any('sfx')?'สถานะตัวเลข':null,sex:any('sex')?'เพศ':null}}}
+  return{c,name:uniq(nm),note:/หมายเหตุ|note|remark/i.test(nm)}});
+ // value header levels
+ const depth=vals.length?Math.max(0,...vals.map(c=>parts[c].length)):0;const partAt=(c,l)=>{const p=parts[c];return p[l-(depth-p.length)]||''};
+ const LV=[];const colUnit={};let constRest=[],constY=null,constSfx=null;
+ for(let l=0;l<depth;l++){const ph=vals.map(c=>parseHead(partAt(c,l)));ph.forEach((h,j)=>{if(h.unit&&!colUnit[vals[j]])colUnit[vals[j]]=h.unit});
+  const all=k=>ph.every(h=>h[k]);const comps={};
+  if(all('y')){const ys=new Set(ph.map(h=>h.y+(h.sfx||'')));if(ys.size>1||vals.length>1){comps.y=(ph.find(h=>h.yName)||{}).yName||'ปี';if(ph.some(h=>h.sfx))comps.s='สถานะตัวเลข'}else{constY=ph[0].y;constSfx=ph[0].sfx||null}}
+  if(all('m'))comps.m='เดือน';if(all('q'))comps.q='ไตรมาส';if(all('sex'))comps.sex='เพศ';
+  const rs=ph.map(h=>(comps.y||constY?h.rest:h.rest)||'');const set=new Set(rs);
+  if(set.size>1)comps.rest=true;else if(rs[0])constRest.push(rs[0]);
+  LV.push({l,ph,comps})}
+ const unitsVary=new Set(vals.map(c=>colUnit[c]||'')).size>1;
+ let vname=[...new Set(constRest)].join(' ').trim();if(!vname||vname.length>40||vname===constRest.join(''))vname=vname&&vname.length<=40?vname:'';
+ if(!vname||vals.length>1&&!/^(จำนวน|ค่า|มูลค่า|ร้อยละ|อัตรา|ปริมาณ|ผลิตภัณฑ์|รายได้|รายจ่าย)/.test(vname)&&LV.some(x=>x.comps.rest))vname=vname||'ค่าข้อมูล';
+ if(!vname)vname='ค่าข้อมูล';
+ const restName=l=>{const v=LV[l].ph.map(h=>h.rest).filter(Boolean);return v.every(x=>SEX.test(x))?'เพศ':'ประเภท'+(LV.filter(x=>x.comps.rest).length>1?(LV.filter(x=>x.comps.rest).indexOf(LV[l])+1):'')};
+ // block titles that differ between blocks become columns
+ const T=[];if(B.length>1){const mt=Math.max(...B.map(b=>b.titles.length));for(let j=0;j<mt;j++){const v=B.map(b=>b.titles[j]||'');if(new Set(v).size<2)continue;
+  const code=v.every(x=>!x||/^[\dA-Z][\dA-Z.]*\s*[-–:]\s*\S/i.test(x));const par=v.every(x=>!x||/^\(.*\)$/.test(x));const meas=v.some(x=>/price|volume|ราคา|มูลค่า|ปริมาณ|ชุด/i.test(x));
+  T.push({j,code,name:code?'ชื่อ':par?'รายละเอียด':meas?'ชุดข้อมูล':'ตารางย่อย'+(T.length+1)})}}
+ const bUnits=B.map(b=>unitIn(b.titles.join(' | ')));
+ const bYear=B.map(b=>{const h=parseHead(b.titles.join(' ').replace(/\(?\s*(reference year|ปีฐาน)[^)]*\)?/ig,' '));return h.y?{y:h.y,s:h.sfx}:null});
+ const auto=hn===0?'wide':'long';
+ return{dims,vals,D,LV,colUnit,unitsVary,vname,constY,constSfx,restName,T,bUnits,bYear,depth,partAt,auto}}
+
+function hierInfo(P,B,hc){if(hc==null)return null;const R=P.R;const raw=[];const nb=s=>{const m=String(s).match(/^(\d+(?:\.\d+)*)[.)]?\s+\D/);return m?m[1].split('.').length:0};
+ let sec=0;for(const b of B)for(let i=b.d0;i<=b.d1;i++){const r=R[i];if(!r[hc])continue;raw.push(P.LV[i][hc]);}
+ const ind=[...new Set(raw)].sort((a,b)=>a-b);const useInd=ind.length>1;
+ const lvl=i=>useInd?ind.indexOf(P.LV[i][hc]):nb(P.R[i][hc])?nb(P.R[i][hc])-1:0;
+ let numb=false;if(!useInd){const ns=new Set();for(const b of B)for(let i=b.d0;i<=b.d1;i++)if(P.R[i][hc])ns.add(nb(P.R[i][hc]));numb=ns.size>1}
+ return{lvl,on:useInd||numb}}
+
+function build(){const opts={zero:$('#oZero').checked,tot:$('#oTot').checked,fill:$('#oFill').checked,hier:$('#oHier').checked,lay:$('#oLay').value,
+  prov:$('#kProv').value.trim(),year:$('#kYear').value.trim(),unit:$('#kUnit').value.trim(),src:$('#kSrc').value.trim(),filt:$('#kFilt').value.trim().toLowerCase().replace(/\s+/g,'')};
+ const sheets=$('#oSheets').checked&&S.same.length>1?S.same:[S.si];
+ const shY=sheets.length>1&&sheets.every(j=>{const h=parseHead(S.book.sheets[j].name);return h.y&&!h.rest&&!h.m&&!h.q});const COL=new Map();const add=(n,p)=>{if(!COL.has(n))COL.set(n,p)};const O=[];const st={na:0,txt:0,tot:0,fill:0,sec:0,yfix:0,cells:0,filtered:0,sheets:sheets.length,blocks:0,notes:new Set(),hier:false,hierAvail:false,lay:'long',units:new Set()};
+ for(const si of sheets){const P=si===S.si?S.P:prep(si);let hs=S.hs,hn=S.hn,de=S.de;if(si!==S.si){const g=guess(P);hs=g.hs;hn=g.hn;de=null}
+  const B=si===S.si?S.blocks:findBlocks(P,hs,hn,de);const parts=si===S.si?S.parts:partsOf(P,hs,hn);const roles=S.roles;
+  const pl=plan(P,parts,roles,B,hn);if(!pl.vals.length)continue;st.blocks+=B.length;B.forEach(b=>b.notes.forEach(t=>st.notes.add(t)));
+  const lay=opts.lay==='auto'?pl.auto:opts.lay;st.lay=lay;const R=P.R;const hc=pl.dims.length?pl.dims[0]:null;const HI=hierInfo(P,B,hc);if(HI&&HI.on)st.hierAvail=true;const useH=HI&&HI.on&&opts.hier;
+  const fv=Math.min(...pl.vals);const fillCols=pl.D.filter(d=>!d.per&&!d.note&&d.c<fv&&d.c!==(useH?hc:-1)).map(d=>d.c);
+  // wide-mode names
+  let wName={};if(lay==='wide'){const u={};pl.vals.forEach(c=>{let n=parts[c].map(x=>{const h=parseHead(x);return pl.constY?clean(x).replace(/(?<![\d.,])((?:19|20|24|25)\d\d)\s*[rpe]?(?![\d.,])/i,'').replace(/\s+/g,' ').trim():clean(x)}).filter(Boolean).join(' ');if(!n)n=hn?'ค่า_'+colName(c):'คอลัมน์'+colName(c);u[n]=(u[n]||0)+1;wName[c]=u[n]>1?n+'_'+u[n]:n})}
+  B.forEach((b,bi)=>{const stack=[];const last={};const tv={};pl.T.forEach(t=>{const v=b.titles[t.j]||'';if(t.code){const m=v.match(/^([\dA-Z][\dA-Z.]*)\s*[-–:]\s*(.+)$/i);tv['รหัส']=m?m[1]:'';tv[t.name]=m?m[2]:v}else tv[t.name]=v});
+   for(let i=b.d0;i<=b.d1;i++){const r=R[i];if(!r.some(Boolean))continue;const f=r.find(Boolean);if(FOOT.test(f)&&!pl.vals.some(c=>isNum(r[c])))continue;if(hn&&JSON.stringify(r)===JSON.stringify(R[b.h+hn-1]))continue;
+    const hasVal=pl.vals.some(c=>r[c]!=='');
+    if(!hasVal){if(pl.dims.some(c=>r[c])){st.sec++;if(useH&&r[hc]){const L=HI.lvl(i);while(stack.length&&stack[stack.length-1].l>=L)stack.pop();stack.push({l:L,t:r[hc],sec:true})}}continue}
+    let anc=[];if(useH){let L=HI.lvl(i);const top=stack[stack.length-1];if(top&&top.sec&&top.l>=L)L=top.l+1;while(stack.length&&stack[stack.length-1].l>=L)stack.pop();anc=stack.map(x=>x.t);stack.push({l:L,t:r[hc]})}
+    const rr=r.slice();if(opts.fill)for(const c of fillCols){if(rr[c])last[c]=rr[c];else if(last[c]){rr[c]=last[c];st.fill++}}
+    if(pl.dims.some(c=>TOT.test(rr[c]))){if(opts.tot)continue;st.tot++}
+    const base={};if(sheets.length>1){if(shY){add('ปี',3);base['ปี']=String(parseHead(P.name).y)}else{add('แผ่นงาน',0);base['แผ่นงาน']=P.name}}
+    if(opts.prov&&!pl.D.some(d=>!d.per&&/จังหวัด|province/i.test(d.name))){add('จังหวัด',1);base['จังหวัด']=opts.prov}
+    pl.T.forEach((t,k)=>{if(t.code){add('รหัส',2+k*.01);base['รหัส']=tv['รหัส']}add(t.name,2.001+k*.01);base[t.name]=tv[t.name]});
+    const hasYear=pl.D.some(d=>d.per)||pl.LV.some(x=>x.comps.y);
+    const ty=pl.bYear[bi];if(!hasYear&&!shY&&(pl.constY||ty||opts.year)){add('ปี',3);base['ปี']=String(pl.constY||(ty&&ty.y)||(parseHead(opts.year).y||opts.year));const sx=pl.constY?pl.constSfx:ty&&ty.s;if(sx){add('สถานะตัวเลข',3.1);base['สถานะตัวเลข']=SFX[sx]||sx}if(!pl.constY&&ty)st.ty=1}
+    if(useH){anc.forEach((t,k)=>{add('หมวดระดับ'+(k+1),4+k*.01);base['หมวดระดับ'+(k+1)]=t});st.hier=true}
+    for(const d of pl.D){const p=5+d.c*.01;if(d.per){const h=parseHead(rr[d.c]);add(d.cols.y,p);base[d.cols.y]=h.y?String(h.y):rr[d.c];if(h.y&&String(h.y)!==rr[d.c])st.yfix++;
+      if(d.cols.q){add(d.cols.q,p+.001);base[d.cols.q]=h.q?String(h.q):''}if(d.cols.m){add(d.cols.m,p+.002);base[d.cols.m]=h.m?MNAME[h.m-1]:''}if(d.cols.s){add(d.cols.s,p+.003);base[d.cols.s]=h.sfx?SFX[h.sfx]:''}if(d.cols.sex){add(d.cols.sex,p+.004);base[d.cols.sex]=h.sex||''}}
+     else{add(d.name,p);base[d.name]=rr[d.c]}}
+    const rowUnit=hc!=null?unitIn(r[hc].match(/\([^()]*\)\s*$/)?.[0]||''):'';
+    const valOf=c=>{const n=numClean(r[c]);st.cells++;if(n.t==='num'){if(/[,%฿\s]/.test(clean(r[c])))st.fmt=(st.fmt||0)+1;return n.v}if(n.t==='na'||n.t==='empty'){st.na++;return opts.zero?'0':''}st.txt++;return clean(r[c])};
+    const unitOf=c=>rowUnit||pl.colUnit[c]||(opts.unit&&opts.unit!==S.aU?opts.unit:'')||pl.bUnits[bi]||opts.unit;
+    if(lay==='wide'){const o={...base};for(const c of pl.vals){add(wName[c],8+c*.001);o[wName[c]]=valOf(c)}const u=[...new Set(pl.vals.map(unitOf).filter(Boolean))];if(u.length===1&&!pl.unitsVary){add('หน่วย',9);o['หน่วย']=u[0];st.units.add(u[0])}
+     if(opts.src){add('แหล่งที่มา',10);o['แหล่งที่มา']=opts.src}O.push(o)}
+    else for(const c of pl.vals){const o={...base};pl.LV.forEach((x,li)=>{const h=x.ph[pl.vals.indexOf(c)];const p=6+li*.01;
+      if(x.comps.y){add(x.comps.y,p);o[x.comps.y]=String(h.y)}if(x.comps.s){add('สถานะตัวเลข',p+.001);o['สถานะตัวเลข']=h.sfx?SFX[h.sfx]:''}
+      if(x.comps.q){add('ไตรมาส',p+.002);o['ไตรมาส']=String(h.q)}if(x.comps.m){add('เดือน',p+.003);o['เดือน']=MNAME[h.m-1]}
+      if(x.comps.sex){add('เพศ',p+.004);o['เพศ']=h.sex}if(x.comps.rest){const n=pl.restName(li);add(n,p+.005);o[n]=h.rest||''}});
+     add(pl.vname,8);o[pl.vname]=valOf(c);const u=unitOf(c);if(u){add('หน่วย',9);o['หน่วย']=u;st.units.add(u)}if(opts.src){add('แหล่งที่มา',10);o['แหล่งที่มา']=opts.src}O.push(o)}}})}
+ let H=[...COL.entries()].sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+ let rows=O;if(opts.filt){const vn=new Set(H.filter(h=>COL.get(h)>=8&&COL.get(h)<9));rows=O.filter(o=>H.some(h=>!vn.has(h)&&String(o[h]??'').toLowerCase().replace(/\s+/g,'').includes(opts.filt)));st.filtered=O.length-rows.length}
+ const vcols=H.filter(h=>COL.get(h)>=8&&COL.get(h)<9);
+ // rename
+ const names=H.map(h=>S.ren[h]||h);const seen={};const HU=names.map(h=>{seen[h]=(seen[h]||0)+1;return seen[h]>1?h+'_'+seen[h]:h});
+ S.out={H,HU,O:rows.map(o=>H.map(h=>o[h]??'')),st,vcols,opts}}
+
+let tm=0;function schedule(ms){clearTimeout(tm);tm=setTimeout(()=>{build();renderOut()},ms)}
+
+function renderOut(){const o=S.out;if(!o||!o.vcols.length){$('#out').innerHTML='';$('#chk').innerHTML='';$('#notes').innerHTML='<li>ยังไม่ได้เลือกคอลัมน์ค่าข้อมูล</li>';$('#dl').disabled=true;return}
+ const st=o.st;$('#dl').disabled=!o.O.length;$('#oHierW').classList.toggle('hide',!st.hierAvail);
+ const lim=Math.min(o.O.length,200);
+ $('#out').innerHTML='<thead><tr><th></th>'+o.H.map((h,j)=>'<th><input data-h="'+esc(h)+'" value="'+esc(o.HU[j])+'" title="แก้ชื่อคอลัมน์"></th>').join('')+'</tr></thead><tbody>'+o.O.slice(0,lim).map((r,i)=>'<tr><td class="rn">'+(i+1)+'</td>'+r.map(v=>'<td title="'+esc(v)+'">'+esc(v)+'</td>').join('')+'</tr>').join('')+(o.O.length>lim?'<tr><td class="rn">…</td><td colspan="'+o.H.length+'">แสดง '+lim+' จาก '+o.O.length.toLocaleString()+' แถว</td></tr>':'')+'</tbody>';
+ const yi=o.HU.findIndex(h=>/^ปี/.test(h));const yrs=yi>=0?[...new Set(o.O.map(r=>+r[yi]).filter(Boolean))].sort((a,b)=>a-b):[];o.yrs=yrs;
+ $('#kpis').innerHTML=[['แถวข้อมูล',o.O.length.toLocaleString()],['คอลัมน์',o.H.length],['ช่วงปี',yrs.length?yrs[0]+(yrs.length>1?'–'+yrs[yrs.length-1]:''):'—'],[st.sheets>1?'แผ่นงานที่รวม':'ตารางย่อยที่รวม',st.sheets>1?st.sheets+' แผ่น':st.blocks+' ชุด']].map(([a,b])=>'<div class="kpi"><span>'+a+'</span><b>'+esc(b)+'</b></div>').join('');
+ const C=[];const ok=(t,s)=>C.push(['ok',t,s]),no=(t,s)=>C.push(['no',t,s]),wn=(t,s)=>C.push(['wn',t,s]);
+ ok('หัวตารางแถวเดียว ไม่มีเซลล์ผสาน','แถวแรกของไฟล์เป็นชื่อคอลัมน์');ok('ไม่มีชื่อรายงาน/หมายเหตุปนในตาราง','');ok('ไม่มีแถวหรือคอลัมน์ว่าง','');
+ yrs.length?ok('มีคอลัมน์ “ปี” เป็น พ.ศ.','ปี '+(yrs.length>6?yrs[0]+' – '+yrs[yrs.length-1]+' ('+yrs.length+' ปี)':yrs.join(', '))):no('ยังไม่มีคอลัมน์ปี','กรอก “ปีของข้อมูล” ในขั้นที่ 3');
+ st.txt?wn('ค่าข้อมูลบางช่องยังเป็นข้อความ '+st.txt+' ช่อง','ระบบไม่เดาค่าแทน กรุณาตรวจและแก้ในไฟล์ต้นฉบับ เช่น ค่าในวงเล็บ หรือมีตัวอักษรปน'):ok('ค่าข้อมูลเป็นตัวเลขล้วน','ไม่มีลูกน้ำ หน่วย หรือสัญลักษณ์');
+ st.lay==='long'?ok('รูปแบบยาว (long format) หนึ่งแถว = หนึ่งค่า','พร้อมใช้กับ API / Data Visualization'):ok('หนึ่งคอลัมน์ = หนึ่งตัวชี้วัด','เหมาะกับตารางที่แต่ละคอลัมน์มีหน่วยต่างกัน');
+ st.units.size?ok('มีหน่วยนับ','“'+[...st.units].slice(0,4).join('”, “')+'”'):wn('ยังไม่ระบุหน่วยนับ','กรอกช่อง “หน่วยนับ” ในขั้นที่ 3');
+ if(st.tot)wn('มีแถวรวม '+st.tot.toLocaleString()+' แถว','เก็บไว้ได้ (เป็นค่าจากต้นฉบับ) หรือเลือกตัดออกในขั้นที่ 3');
+ ok('บันทึกเป็น CSV UTF-8','เปิดใน Excel ภาษาไทยไม่เพี้ยน');
+ $('#chk').innerHTML=C.map(([k,t,s])=>'<li class="'+k+'"><i>'+(k==='ok'?'✓':k==='no'?'✗':'!')+'</i><span>'+esc(t)+(s?'<small>'+esc(s)+'</small>':'')+'</span></li>').join('');
+ const N=[];const P=S.P;if(st.sheets>1)N.push('รวม '+st.sheets+' แผ่นงานที่มีหัวตารางเดียวกัน (เพิ่มคอลัมน์ “แผ่นงาน”)');if(st.blocks>st.sheets)N.push('รวมตารางย่อย '+st.blocks+' ชุดเป็นไฟล์เดียว และย้ายชื่อตารางย่อยไปเป็นคอลัมน์');
+ if(st.lay==='long'&&o.vcols.length)N.push('เรียงค่าจากคอลัมน์ตัวเลขลงมาเป็นแถว (wide → long)');if(st.hier)N.push('แยกลำดับชั้นของรายการเป็นคอลัมน์ “หมวดระดับ”');if(st.sec&&!st.hier)N.push('ตัดแถวหัวข้อย่อยที่ไม่มีค่าข้อมูล '+st.sec+' แถว');
+ if(S.blocks[0].titles.length)N.push('ตัดชื่อรายงานด้านบน');if(S.hn>1)N.push('รวมหัวตาราง '+S.hn+' ชั้นให้เหลือแถวเดียว');if(P.merges)N.push('ยกเลิกเซลล์ผสาน '+P.merges+' จุด');
+ if(st.fill)N.push('เติมค่ามิติในเซลล์ว่าง/เซลล์ผสาน '+st.fill.toLocaleString()+' ช่อง');if(yrs.length)N.push('แปลงปีเป็น พ.ศ. ตัวเลขล้วน');
+ if(st.na)N.push((o.opts.zero?'ใส่ 0 แทน':'เว้นว่างแทน')+'ช่องว่าง/“-”/n.a. '+st.na.toLocaleString()+' ช่อง');if(st.fmt)N.push('ลบลูกน้ำ/สัญลักษณ์ออกจากตัวเลข '+st.fmt.toLocaleString()+' ช่อง (ค่าเดิมไม่เปลี่ยน)');
+ if(st.filtered)N.push('กรองเหลือเฉพาะแถวที่มีคำว่า “'+$('#kFilt').value.trim()+'” (ตัดออก '+st.filtered.toLocaleString()+' แถว)');
+ $('#notes').innerHTML=N.map(n=>'<li>'+esc(n)+'</li>').join('');
+ $('#fnotes').innerHTML=st.notes.size?'<div class="msg w"><b>หมายเหตุจากไฟล์ต้นฉบับ</b> (ไม่ใส่ในตาราง ควรนำไปใส่ในข้อมูลเมตา/คำอธิบายชุดข้อมูล)<ul class="notes">'+[...st.notes].slice(0,6).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>':'';
+ const fn=outName();const ttl=S.blocks[0].titles.filter(t=>S.blocks.every(b=>b.titles.includes(t)))[0]||S.blocks[0].titles[0]||'';
+ $('#meta').innerHTML='<dt>ชื่อไฟล์ที่แนะนำ</dt><dd>'+esc(fn)+'</dd><dt>รูปแบบ (format)</dt><dd>CSV</dd>'+(ttl?'<dt>ชื่อตารางในต้นฉบับ</dt><dd style="font-family:Sarabun;font-weight:500">'+esc(ttl)+'</dd>':'')+(yrs.length?'<dt>ปีแรก / ปีสุดท้ายของข้อมูล (ข้อมูลเมตา)</dt><dd>'+yrs[0]+' / '+yrs[yrs.length-1]+'</dd>':'')+'<dt>หลังดาวน์โหลด</dt><dd style="font-family:Sarabun;font-weight:400">อัปโหลดเป็นทรัพยากรใหม่ (เก็บไฟล์เดิมไว้ได้) แล้วกรอกปีในข้อมูลเมตาให้ตรงกับไฟล์ · <a href="guide.html#tool">ตรวจซ้ำด้วยเครื่องมือตรวจไฟล์</a></dd>';
+ go(4)}
+const outName=()=>{const b=(S.book.name||'ข้อมูล').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,'_').replace(/_?(25\d\d)(-25\d\d)?$/,'').slice(0,60)||'ข้อมูล';const y=S.out&&S.out.yrs||[];return b+(y.length?'_'+y[0]+(y.length>1?'-'+y[y.length-1]:''):'')+'.csv'};
+const csvOf=(h,D)=>{const q=v=>{v=String(v??'');return /[",\n\r]/.test(v)||/^\s|\s$/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return '\uFEFF'+[h,...D].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n'};
+const save=(name,txt)=>{const b=new Blob([txt],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
+function dict(){const o=S.out;const DESC=[[/^ปี/,'ปี พ.ศ. ของข้อมูล'],[/จังหวัด/,'ชื่อจังหวัด'],[/อำเภอ/,'ชื่ออำเภอ'],[/ตำบล/,'ชื่อตำบล'],[/เพศ/,'เพศ'],[/ไตรมาส/,'ไตรมาสของข้อมูล (1–4)'],[/เดือน/,'เดือนของข้อมูล'],[/หน่วย/,'หน่วยนับของค่าข้อมูล'],[/แหล่ง/,'แหล่งที่มาของข้อมูล'],[/หมวดระดับ/,'หมวดหมู่ที่รายการนี้สังกัด'],[/สถานะตัวเลข/,'สถานะของตัวเลข (เบื้องต้น/ปรับปรุง)'],[/แผ่นงาน/,'ชื่อแผ่นงานในไฟล์ต้นฉบับ'],[/^รหัส/,'รหัสพื้นที่/รายการ']];
+ return o.H.map((h,j)=>{const nm=o.HU[j];const v=o.O.map(r=>r[j]).filter(x=>x!=='');const isN=v.length&&v.every(x=>/^-?\d+(\.\d+)?$/.test(x));const tp=/^ปี/.test(nm)?'integer':isN?(v.every(x=>/^-?\d+$/.test(x))?'integer':'numeric'):'text';
+  const isV=o.vcols.includes(h);const ds=(DESC.find(([re])=>re.test(nm))||[0,isV?'ค่าข้อมูล':''])[1];return[j+1,nm,tp,ds,'',v[0]||'',v.length<o.O.length?'ได้':'ไม่ได้']})}
+
+/* ================= ui ================= */
+function go(n){[...$('#steps').children].forEach((li,i)=>li.className=i+1<n?'dn':i+1===n?'on':'')}
+function openBook(book){S.book=book;S.cache={};if(!book.sheets.length)throw new Error('empty');['kUnit','kSrc','kYear','kFilt'].forEach(id=>$('#'+id).value='');$('#oSheets').checked=false;$('#oBlocks').checked=true;$('#oLay').value='auto';
+ $('#sheet').innerHTML=book.sheets.map((s,i)=>'<option value="'+i+'">'+esc(s.name)+' ('+s.R.filter(r=>r.some(v=>String(v).trim())).length.toLocaleString()+' แถว)</option>').join('');
+ const best=book.sheets.reduce((b,s,i)=>s.R.length>book.sheets[b].R.length?i:b,0);$('#sheet').value=best;['c2','c3','c4'].forEach(id=>$('#'+id).classList.remove('hide'));loadSheet(best);go(2);$('#c2').scrollIntoView({behavior:'smooth',block:'start'})}
+async function handle(f){if(!f)return;if(f.size>40e6){alert('ไฟล์ใหญ่เกิน 40 MB');return}$('#fname').textContent='กำลังอ่าน '+f.name+' …';
+ try{openBook(await readFile(f));$('#fname').textContent='✓ '+f.name}catch(e){console.error(e);$('#fname').textContent=/xlsx/.test(e.message)?'เปิดไฟล์ Excel ไม่ได้ (ต้องเชื่อมต่ออินเทอร์เน็ต) ลอง Save As เป็น CSV':'อ่านไฟล์ไม่ได้ กรุณาลองไฟล์อื่น'}}
+$('#file').addEventListener('change',e=>handle(e.target.files[0]));
+const dr=$('#drop');['dragover','dragenter'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.add('ov')}));['dragleave','drop'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.remove('ov')}));dr.addEventListener('drop',e=>handle(e.dataTransfer.files[0]));
+$('#pasteGo').onclick=()=>{const t=$('#paste').value;if(!t.trim())return;openBook({name:'ตารางที่วาง.csv',sheets:splitSide({name:'ตารางที่วาง',R:parseDelim(t,sniff(t)),M:[],I:{}})});$('#fname').textContent='✓ ตารางที่วาง'};
+$('#paste').addEventListener('paste',()=>setTimeout(()=>$('#pasteGo').click(),50));
+$('#sheet').onchange=e=>loadSheet(+e.target.value);
+document.querySelectorAll('.num button').forEach(b=>b.onclick=()=>{const k=b.dataset.n,d=+b.dataset.d,n=S.P.R.length;
+ if(k==='hs'){S.hs=Math.max(0,Math.min(S.hs+d,n-1));S.de=null}if(k==='hn'){S.hn=Math.max(0,Math.min(S.hn+d,4));S.de=null}if(S.hs+S.hn>n-1)S.hn=Math.max(0,n-1-S.hs);
+ if(k==='de'){if(S.blocks.length>1)return;S.de=Math.max(S.hs+S.hn,Math.min(S.blocks[0].d1+d,n-1))}S.ren={};relayout()});
+$('#oBlocks').onchange=()=>relayout();
+$('#cols').addEventListener('change',e=>{const s=e.target.closest('select[data-c]');if(!s)return;S.roles[+s.dataset.c]=s.value;renderCols();schedule(0)});
+$('#out').addEventListener('change',e=>{const i=e.target.closest('input[data-h]');if(!i)return;const v=i.value.trim();if(v&&v!==i.dataset.h)S.ren[i.dataset.h]=v;else delete S.ren[i.dataset.h];schedule(0)});
+['oFill','oZero','oTot','oHier','oLay','oSheets'].forEach(id=>$('#'+id).addEventListener('change',()=>schedule(0)));['kProv','kYear','kUnit','kSrc','kFilt'].forEach(id=>$('#'+id).addEventListener('input',()=>schedule(350)));
+$('#dl').onclick=()=>{if(S.out)save(outName(),csvOf(S.out.HU,S.out.O))};
+$('#dd').onclick=()=>{if(S.out)save(outName().replace(/\.csv$/,'')+'_DataDictionary.csv',csvOf(['ลำดับ','ชื่อฟิลด์','ชนิดข้อมูล','คำอธิบายฟิลด์','หน่วยนับ','ตัวอย่างข้อมูล','ค่าว่าง (null)'],dict()))};
+$('#demo').onclick=()=>{const R=[['ตาราง 3 จำนวนผู้มีงานทำ จำแนกตามอำเภอและเพศ จังหวัดหนองบัวลำภู พ.ศ. 2567 - 2568','','','',''],['หน่วย: คน','','','',''],['อำเภอ','2567','','2568',''],['','ชาย','หญิง','ชาย','หญิง'],['รวมทั้งจังหวัด','45,120','41,233','46,010','42,115'],['เมืองหนองบัวลำภู','๑๒,๔๕๐','11,802','12,610','-'],['นากลาง','8,204','7,955','8,330','8,014'],['โนนสัง','5,120','4,876','5,233','4,990'],['ศรีบุญเรือง','7,880','7,301','7,960','7,455'],['สุวรรณคูหา','6,410','5,998','6,502','6,120'],['นาวัง','3,115','2,960','3,190','3,011'],['','','','',''],['ที่มา: สำนักงานสถิติจังหวัดหนองบัวลำภู','','','',''],['หมายเหตุ: “-” หมายถึงไม่มีข้อมูล','','','','']];
+ openBook({name:'ผู้มีงานทำ_ตัวอย่าง.xlsx',sheets:[{name:'ตาราง 3',R,M:[{s:{r:0,c:0},e:{r:0,c:4}},{s:{r:2,c:0},e:{r:3,c:0}},{s:{r:2,c:1},e:{r:2,c:2}},{s:{r:2,c:3},e:{r:2,c:4}}],I:{}}]});$('#fname').textContent='✓ ไฟล์ตัวอย่าง'};
+
+</script>
+</body>
+</html>

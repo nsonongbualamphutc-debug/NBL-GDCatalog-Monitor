@@ -913,7 +913,7 @@ header.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1
 <section class="band" id="prep" data-k="PREP"><div class="in">
  <div class="sh rv"><div class="no nimg"><img src="assets/guide/ic-prep.webp" alt="" loading="lazy"><b>1</b></div><div><span class="kd">① ก่อนเริ่ม · ใช้ทั้งชุดใหม่และอัปเดต</span><h2>เตรียมไฟล์ให้ผ่านตั้งแต่แรก</h2><p>ไฟล์ที่ดี = ผ่าน 2 ใน 3 เกณฑ์ทันที (ย้อนหลังครบ + Machine Readable) และระบบแปลงเป็น Data API ได้สำเร็จ</p></div></div>
  <div class="rules">
-  <div class="rule rv"><span class="n">กฎข้อ 1</span><b>ตารางเดียว หัวตารางแถวเดียว</b><p>ไม่รวมเซลล์ (Merge) ไม่มีหัวตาราง 2 ชั้น ไม่มีชื่อรายงานหรือหมายเหตุบนหัวไฟล์</p></div>
+  <div class="rule rv"><span class="n">กฎข้อ 1</span><b>ตารางเดียว หัวตารางแถวเดียว</b><p>ไม่รวมเซลล์ (Merge) ไม่มีหัวตาราง 2 ชั้น ไม่มีชื่อรายงานหรือหมายเหตุบนหัวไฟล์<br><a href="convert.html" style="font-weight:600">🪄 ไฟล์เดิมผิดกฎ? ใช้ตัวแปลงอัตโนมัติ →</a></p></div>
   <div class="rule rv"><span class="n">กฎข้อ 2</span><b>1 แถว = 1 ค่า</b><p>เรียงข้อมูลลงด้านล่าง มีคอลัมน์ <b>ปี</b> ชัดเจน ไม่กางปีออกเป็นคอลัมน์ 2564, 2565, …</p></div>
   <div class="rule rv"><span class="n">กฎข้อ 3</span><b>ตัวเลขเป็นตัวเลขล้วน</b><p>ไม่ใส่ลูกน้ำ หน่วย หรือ “-” ในช่องตัวเลข ใส่หน่วยไว้ในคอลัมน์ <b>หน่วย</b> แยก</p></div>
   <div class="rule rv"><span class="n">กฎข้อ 4</span><b>รวมทุกปีในไฟล์เดียว</b><p>ใส่ข้อมูล 2564–2569 ไว้ในไฟล์เดียวกัน ปีหน้าเพิ่มแถวต่อท้าย ไม่แยกไฟล์รายปี</p></div>
@@ -946,6 +946,15 @@ header.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1
 
 <section class="band alt" id="tool" data-k="TOOL"><div class="in">
  <div class="sh rv"><div class="no">✓</div><div><span class="kd">🛠 เครื่องมือ · ตรวจและแก้ไฟล์ให้อัตโนมัติ</span><h2>ตรวจไฟล์ CSV ก่อนอัปโหลด</h2><p>ลากไฟล์มาวาง ระบบตรวจกฎทั้ง 5 ข้อและบอกจุดที่ต้องแก้ทันที <b>ไฟล์ไม่ถูกส่งออกจากเครื่องของท่าน</b></p></div></div>
+ <div class="cvx rv" id="convert">
+  <a class="cvx-a" href="convert.html"><span class="cvx-i">🪄</span><span class="cvx-t"><span class="cvx-k">ขั้นแรก · ถ้าไฟล์ยังเป็นตาราง Excel แบบรายงาน</span><b>แปลงไฟล์ให้เป็น Machine Readable อัตโนมัติ</b><span class="cvx-d">มีชื่อรายงาน หัวตาราง 2 ชั้น เซลล์ผสาน ปีกางเป็นคอลัมน์ หรือหลายตารางในแผ่นเดียว → ได้ CSV ตามหลักเกณฑ์ทันที ระบบจัดเฉพาะโครงสร้าง ไม่คำนวณค่าใหม่</span></span><span class="cvx-b">เปิดตัวแปลง →</span></a>
+  <details class="cvx-v"><summary>▶ ดูวิดีโอสาธิต 2 นาที</summary><video src="assets/guide/convert-demo.mp4" controls preload="none" playsinline></video></details>
+ </div>
+ <style>.cvx{margin:0 0 22px}.cvx-a{display:flex;gap:18px;align-items:center;padding:18px 22px;border-radius:20px;text-decoration:none;color:#fff;background:radial-gradient(500px 200px at 0 0,rgba(20,184,166,.45),transparent 60%),linear-gradient(135deg,#032634,#003647 55%,#0e7490);box-shadow:0 18px 38px -20px rgba(0,54,71,.8);transition:transform .2s}
+ .cvx-a:hover{transform:translateY(-2px)}.cvx-i{font-size:38px;flex:none}.cvx-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cvx-k{font-size:13px;color:#5eead4;letter-spacing:.03em}.cvx-t b{font-family:Kanit,sans-serif;font-size:21px;font-weight:600}.cvx-d{font-size:14.5px;color:#cdeef2}
+ .cvx-b{flex:none;font-family:Kanit,sans-serif;font-weight:500;background:#14b8a6;color:#fff;padding:10px 18px;border-radius:12px;white-space:nowrap}
+ .cvx-v{margin-top:10px}.cvx-v summary{cursor:pointer;font-family:Kanit,sans-serif;color:var(--teal);font-size:15px;list-style:none;display:inline-block;padding:6px 12px;border-radius:10px;border:1px solid var(--line)}.cvx-v video{display:block;width:100%;margin-top:10px;border-radius:16px;background:#000}
+ @media(max-width:720px){.cvx-a{flex-wrap:wrap}.cvx-b{width:100%;text-align:center}.cvx-i{font-size:30px}}</style>
  <div class="tool">
   <div class="rv"><label class="drop" id="drop"><input type="file" id="file" accept=".csv,text/csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><b>ลากไฟล์ CSV มาวาง หรือกดเลือกไฟล์</b><small>รองรับ .csv · ตรวจภายในเบราว์เซอร์</small></label>
    <label class="drop old" id="drop2"><input type="file" id="file2" accept=".csv,text/csv"><b style="font-size:15.5px">เทียบกับไฟล์เดิมจาก Catalog <span style="color:var(--ink2);font-weight:400">(ไม่บังคับ)</span></b><small id="oldn">ตอนอัปเดตปีใหม่ ใส่ไฟล์ที่ดาวน์โหลดมาจาก Catalog ระบบจะเทียบว่าโครงสร้างตรงกันไหม</small></label>
