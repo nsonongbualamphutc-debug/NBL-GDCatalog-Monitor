@@ -474,7 +474,8 @@ const eqC=(a,b)=>{if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.le
 let CF=clone(DEF),PUB='',PROV=null,HIST=[],META=null,EVT=[],PW='',TOK='',REPO=clone(REPO0),idleT=null,LVL='prov';
 try{REPO=merge(clone(REPO0),JSON.parse(LS.get('gdadm.repo')||'{}'))}catch(e){}
 const gj=f=>fetch('data/'+f+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error(f+' '+r.status)));
-const loadCfg=()=>gj('config.json').then(j=>{CF=merge(clone(DEF),j);PUB=JSON.stringify(CF)}).catch(()=>{CF=clone(DEF);PUB=JSON.stringify(CF)});
+const autoRounds=(R,cur)=>{R=(R||[]).filter(Boolean).slice();if(!cur||R.some(r=>+r.year===+cur))return R;const prev=R.filter(r=>r.due&&+r.year<cur).sort((a,b)=>b.year-a.year)[0];R.push({id:'auto'+cur,name:'ข้อมูลปี '+cur,year:+cur,open:(cur-543)+'-10-01',due:prev?(+prev.due.slice(0,4)+(cur-prev.year))+prev.due.slice(4):'',remind:(prev&&prev.remind)||[14,7,3,1],report:'',note:'สร้างอัตโนมัติเมื่อขึ้นปีงบประมาณใหม่',on:true,auto:true});return R};
+const loadCfg=()=>gj('config.json').then(j=>{CF=merge(clone(DEF),j);CF.rounds=autoRounds(CF.rounds,CUR());PUB=JSON.stringify(CF)}).catch(()=>{CF=clone(DEF);CF.rounds=autoRounds(CF.rounds,CUR());PUB=JSON.stringify(CF)});
 const authNow=()=>(CF.auth&&CF.auth.hash)?CF.auth:AUTH0;
 
 /* ---------- lock ---------- */
@@ -587,7 +588,7 @@ R.ov=()=>{wz();renderCd();const H=hLast(),P=H&&(H.prov_all||H.prov);const rows=o
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const o=orgRows().find(x=>x.name===b.dataset.cp);o&&copy(lineMsg(o),'คัดลอกข้อความ LINE แล้ว ✓')});
 
 R.rd=()=>{const au=CF.target.auto!==false,fy=FYC();$('#tAuto').checked=au;$('#tY').disabled=au;$('#tY').value=au?fy:CF.target.year;$('#tFy').textContent='— ปีงบประมาณ '+(fy+1)+' (1 ต.ค. '+fy+' – 30 ก.ย. '+(fy+1)+') ต้องมีข้อมูลปี '+fy+' · ระบบเลื่อนปีให้เองทุก 1 ต.ค.';$('#tB').value=CF.target.back;$('#tRange').textContent=Y0()+'–'+CUR();const act=activeRound();
- $('#rList').innerHTML=(CF.rounds||[]).length?CF.rounds.map((r,i)=>`<div class="rd${act===r?' act':''}" data-i="${i}">${act===r?'<span class="tag">รอบที่ใช้งานอยู่</span>':''}
+ $('#rList').innerHTML=(CF.rounds||[]).length?CF.rounds.map((r,i)=>`<div class="rd${act===r?' act':''}" data-i="${i}">${act===r?'<span class="tag">รอบที่ใช้งานอยู่</span>':''}${r.auto?'<span class="tag" style="background:linear-gradient(90deg,#0ea5e9,#6366f1)">⚙ สร้างอัตโนมัติ</span>':''}
   <div class="row"><div class="fld" style="flex:2;min-width:220px"><label>ชื่อรอบ</label><input data-k="name" value="${esc(r.name||'')}" placeholder="เช่น ข้อมูลปี 2569"></div><div class="fld" style="width:120px"><label>ปีข้อมูล</label><input data-k="year" type="number" value="${esc(r.year||CUR())}"></div>
    <label class="row" style="gap:8px;margin-top:10px"><span class="sw"><input type="checkbox" data-k="on" ${r.on!==false?'checked':''}><i></i></span>เปิดใช้</label><button class="b sm r" data-del="${i}" type="button" style="margin-top:10px">ลบ</button></div>
   <div class="row"><div class="fld"><label>เปิดรอบ</label><input type="date" data-k="open" value="${esc(r.open||'')}"></div><div class="fld"><label>กำหนดส่ง *</label><input type="date" data-k="due" value="${esc(r.due||'')}" style="border-color:${r.due?'var(--line)':'var(--lotus)'}"></div><div class="fld"><label>สรุปผลเสนอผู้บริหาร</label><input type="date" data-k="report" value="${esc(r.report||'')}"></div></div>
