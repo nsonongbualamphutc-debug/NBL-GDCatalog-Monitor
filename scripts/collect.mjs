@@ -262,7 +262,8 @@ await writeJSON('history.json', history.slice(-1100));
 
 // ---------- round archive: บันทึกผลสุดท้ายเมื่อพ้นวันกำหนดส่งของแต่ละรอบ ----------
 {
-  const rounds = (ADM.rounds || []).filter(r => r && r.id && r.due && r.on !== false);
+  const autoRounds = (R,cur)=>{R=(R||[]).filter(Boolean).slice();if(!cur||R.some(r=>+r.year===+cur))return R;const prev=R.filter(r=>r.due&&+r.year<cur).sort((a,b)=>b.year-a.year)[0];R.push({id:'auto'+cur,name:'ข้อมูลปี '+cur,year:+cur,open:(cur-543)+'-10-01',due:prev?(+prev.due.slice(0,4)+(cur-prev.year))+prev.due.slice(4):'',remind:(prev&&prev.remind)||[14,7,3,1],report:'',note:'สร้างอัตโนมัติเมื่อขึ้นปีงบประมาณใหม่',on:true,auto:true});return R};
+  const rounds = autoRounds(ADM.rounds, CFG.cur).filter(r => r && r.id && r.due && r.on !== false);
   let arch = await readJSON('rounds.json', []); if (!Array.isArray(arch)) arch = [];
   let add = 0;
   for (const r of rounds) {
