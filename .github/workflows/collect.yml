@@ -1,9 +1,21 @@
 name: เก็บข้อมูล GD Catalog (ทุกชั่วโมง)
 
+# ทำงานต่อเนื่องเองตลอด ไม่ต้องมีคนกด:
+#  - แต่ละรอบของ workflow เก็บข้อมูลทุกชั่วโมงติดต่อกันราว 5½ ชั่วโมง แล้วสั่งรอบถัดไปเองก่อนจบ (ต่อกันเป็นสายไม่ขาด)
+#  - ตารางเวลา (cron) เป็นตัวสำรอง ถ้าสายขาดเพราะ GitHub ขัดข้อง cron จะเริ่มสายใหม่ให้
+#  - อัปโหลด workflow หรือ scripts/ ใหม่ ระบบเริ่มทำงานเองทันที
+# หมายเหตุ: GitHub มักเลื่อนหรือข้าม cron ของ repo สาธารณะเวลามีงานคิวเยอะ (เคยห่างถึง 8–24 ชม.) จึงไม่พึ่ง cron อย่างเดียว
+
 on:
   schedule:
-    - cron: '7 * * * *'      # ทุกชั่วโมง นาทีที่ 7 (เวลา UTC)
-  workflow_dispatch:          # กดรันเองได้ที่แท็บ Actions
+    - cron: '7 * * * *'
+    - cron: '37 */2 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/collect.yml'
+      - 'scripts/**'
+  workflow_dispatch:
     inputs:
       force:
         description: 'ดึงยอดเข้าชมและตรวจเนื้อข้อมูลใหม่ทันที (1 = ใช่)'
@@ -12,7 +24,9 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
+# รันได้ทีละสายเดียว รอบที่ถูกเรียกระหว่างนั้นจะรอคิว (เก็บไว้ 1 รอบ) แล้วทำต่อทันทีเมื่อรอบปัจจุบันจบ
 concurrency:
   group: collect-gdcatalog
   cancel-in-progress: false
@@ -20,7 +34,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
 
@@ -28,20 +42,47 @@ jobs:
         with:
           node-version: 20
 
-      - name: ดึงข้อมูลและตรวจตามเกณฑ์
+      - name: เก็บข้อมูลและตรวจตามเกณฑ์ ทุกชั่วโมงต่อเนื่อง
         env:
-          FORCE: ${{ github.event.inputs.force }}
-        run: node scripts/collect.mjs
-
-      - name: บันทึกผลลง repo
+          FORCE0: ${{ github.event.inputs.force }}
         run: |
           git config user.name  "nbl-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          if git diff --cached --quiet; then
-            echo "ไม่มีข้อมูลเปลี่ยนแปลง"
-          else
-            git commit -m "data: อัปเดต $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
-            git pull --rebase --autostash || true
-            git push
-          fi
+          END=$(( $(date +%s) + 330*60 ))   # ทำงานราว 5½ ชม. ต่อรอบ (เผื่อเวลาก่อน timeout 6 ชม.)
+          i=0
+          while :; do
+            i=$((i+1))
+            # ดึงไฟล์ล่าสุดก่อนทุกครั้ง: ได้ค่าตั้งค่าจาก admin (data/config.json) และสคริปต์ที่อัปโหลดใหม่ทันที
+            git pull --rebase --autostash -q || git rebase --abort || true
+            F=0; [ "$i" = "1" ] && F="${FORCE0:-0}"
+            echo "::group::รอบที่ $i · $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+            FORCE="$F" timeout 40m node scripts/collect.mjs || echo "::warning::รอบที่ $i เก็บข้อมูลไม่สำเร็จ จะลองใหม่รอบหน้า"
+            git add data
+            if git diff --cached --quiet; then
+              echo "ไม่มีข้อมูลเปลี่ยนแปลง"
+            else
+              git commit -q -m "data: อัปเดต $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+              for t in 1 2 3 4; do
+                git pull --rebase --autostash -q && git push -q && break
+                git rebase --abort 2>/dev/null || true
+                sleep $(( t * 15 ))
+              done
+            fi
+            echo "::endgroup::"
+            # รอบถัดไปตามที่ผู้ดูแลตั้งไว้ (ทุก N ชั่วโมง นาทีที่ M) ค่าเริ่มต้น ทุก 1 ชม. นาทีที่ 7
+            EVERY=$(node -e "try{const c=require('./data/config.json');console.log(Math.max(1,Math.round(+(c.flow&&c.flow.every)||1)))}catch(e){console.log(1)}")
+            MIN=$(node -e "try{const c=require('./data/config.json');const m=+(c.flow&&c.flow.minute);console.log(m>=0&&m<60?Math.round(m):7)}catch(e){console.log(7)}")
+            NOW=$(date +%s)
+            NEXT=$(( (NOW/3600 + EVERY) * 3600 + MIN*60 ))
+            [ $(( NEXT - NOW )) -gt $(( EVERY*3600 )) ] && NEXT=$(( NEXT - 3600 ))
+            [ "$NEXT" -le "$NOW" ] && NEXT=$(( NEXT + 3600 ))
+            [ "$NEXT" -gt "$END" ] && break
+            echo "รอบถัดไป $(TZ=Asia/Bangkok date -d @$NEXT '+%H:%M') น."
+            sleep $(( NEXT - $(date +%s) ))
+          done
+
+      - name: สั่งรอบถัดไปต่อเนื่องอัตโนมัติ
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run collect.yml --ref "${{ github.ref_name }}" -R "${{ github.repository }}" || echo "::warning::สั่งรอบถัดไปไม่สำเร็จ — cron สำรองจะเริ่มให้"
