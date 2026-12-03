@@ -1201,7 +1201,8 @@ body::after{opacity:.25}
 <aside class="drawer" id="dSet">
   <div class="dh"><div><small>SETTINGS</small><h3>ตั้งค่าเกณฑ์การตรวจ</h3></div><button class="ib x" data-close>✕</button></div>
   <div class="db"><div class="set">
-    <label>ปีปัจจุบัน (พ.ศ.)<input type="number" id="sCur" min="2560" max="2600"></label>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sFy" style="width:auto;height:auto" onchange="document.getElementById('sCur').disabled=this.checked;if(this.checked)document.getElementById('sCur').value=DEF.cur"> ตามปีงบประมาณอัตโนมัติ (ปีงบ <span class="fyN"></span> → ต้องมีข้อมูลปีก่อนหน้า เปลี่ยนเองทุก 1 ต.ค.)</label>
+     <label>ปีของข้อมูลที่ต้องมี (พ.ศ.)<input type="number" id="sCur" min="2560" max="2600"></label>
     <label>จำนวนปีย้อนหลังที่ต้องมี (ไม่นับปีปัจจุบัน)<input type="number" id="sBack" min="1" max="15"></label>
     <label>ตรวจซ้ำทุก (นาที)<input type="number" id="sPoll" min="1" max="60"></label>
     <label class="tg"><span><b style="color:var(--tx)">เฉพาะข้อมูลหน่วยงานระดับจังหวัด</b><br><span class="note">ตัดชุดข้อมูลของกรม/หน่วยงานส่วนกลาง (เช่น สสช. ส่วนกลาง, สศก., คพ., กรมอุทยานฯ) ออก นับเฉพาะหน่วยงานที่มีชื่อ "จังหวัดหนองบัวลำภู"</span></span><input type="checkbox" id="sProv"></label>
@@ -1390,8 +1391,8 @@ function scoped(k){const P=CFG.prov,ex={orgs:0,ds:0,exempt:[]},orgs={};let raw=[
 /*CORE-END*/
 
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={cur:2569,back:5,poll:5,strict:false,xls:true,sound:true,notif:false,prov:false};
-let CFG=Object.assign({},DEF,LS.get('gdhm.cfg',{}));
+const DEF={cur:(d=>d.getUTCFullYear()+543-(d.getUTCMonth()>=9?0:1))(new Date(Date.now()+252e5)),back:5,poll:5,strict:false,xls:true,sound:true,notif:false,prov:false,fyAuto:true};
+let CFG=Object.assign({},DEF,LS.get('gdhm.cfg',{}));if(CFG.fyAuto!==false)CFG.cur=DEF.cur; /* ปีงบประมาณ ต.ค.–ก.ย.: ปีงบ X ต้องมีข้อมูลปี X-1 เปลี่ยนเองทุก 1 ต.ค. */
 if(LS.get('gdhm.cfgv',0)<2){CFG.prov=false;LS.set('gdhm.cfg',CFG);LS.set('gdhm.cfgv',2)}
 
 const S={raw:[],ds:[],orgs:{},orgList:[],byOrg:{},groups:{},lastSync:null,lightMap:{prov:{},nat:{}},
@@ -1506,7 +1507,7 @@ function renderHero(){try{const D0=S.ds;if($('#dbN')){$('#dbN').textContent=fmtN
   const gN=Object.keys(S.groups).filter(g=>g!=='(ไม่ระบุกลุ่ม)').length;anim($('#kGrp'),gN);$('#kGrpS').textContent='ไม่ระบุกลุ่ม '+fmtN((S.groups['(ไม่ระบุกลุ่ม)']||[]).length)+' ชุด';
   const yr0=cur-CFG.back,yr1=cur-1;
   $('#c1h').textContent='ข้อมูลย้อนหลัง '+CFG.back+' ปี ('+yr0+'–'+yr1+')';$('#c2h').textContent='ข้อมูลปีปัจจุบัน '+cur;
-  $('#hCrit').textContent='ย้อนหลัง '+CFG.back+' ปี · ปีปัจจุบัน '+cur+' · Machine Readable';
+  $('#hCrit').textContent='ย้อนหลัง '+CFG.back+' ปี · '+(CFG.fyAuto!==false?'ปีงบประมาณ '+(cur+1)+' ต้องมีข้อมูลปี '+cur:'ปีปัจจุบัน '+cur)+' · Machine Readable';
   [[c1,'c1'],[c2,'c2'],[c3,'c3']].forEach(([v,k])=>{const pp=pct(v,n);anim($('#'+k+'v'),pp,'%');$('#'+k+'s').textContent=fmtN(v)+' / '+fmtN(n)+' ชุด';$('#'+k+'b').style.width=pp+'%';$('#'+k+'f').textContent='ไม่ผ่าน '+fmtN(n-v)+' ชุด'});
   $('#thYrs').textContent='ปีที่มีข้อมูล ('+yr0+'–'+cur+')';$('#thCur').textContent='ปี '+cur;
   $('#pollTx').textContent=CFG.poll;$$('.cBack').forEach(e=>e.textContent=CFG.back);$$('.cBackR').forEach(e=>e.textContent=(CFG.cur-CFG.back)+'–'+(CFG.cur-1));$$('.cCur').forEach(e=>e.textContent=CFG.cur);$('#srcHost').textContent=SRCS[S.src].host;{const st=S.store[S.src]||{raw:[]};const allN=S.src==='prov'?st.raw.length:S.raw.length+S.excluded.ds;$('#scAll').textContent=fmtN(allN);$('#scProv').textContent=fmtN(allN-(CFG.prov?S.excluded.ds:S.ds.filter(d=>d.lvl==='dept').length));$$('#scopeSw button').forEach(b=>b.classList.toggle('on',(+b.dataset.p===1)===!!CFG.prov));const sx=$('#scopeTx');if(sx)sx.textContent=CFG.prov?'เฉพาะหน่วยงานจังหวัด':'ทุกหน่วยงาน (รวมระดับกรม)'}$$('#srcSw button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.src));$('.brand p').textContent='DATA HEALTH MONITOR · '+(S.src==='nat'?'GD CATALOG ส่วนกลาง · ':'')+'จังหวัดหนองบัวลำภู';$('#scopeTx').textContent=CFG.prov?'เฉพาะหน่วยงานระดับจังหวัด':'ทุกหน่วยงาน (รวมส่วนกลาง)';
@@ -1948,9 +1949,9 @@ function bind(){
   $('#clrEv').onclick=()=>{S.events=[];S.unread=0;LS.set('gdhm.events',[]);LS.set('gdhm.unread',0);updBadge();renderAlerts()};
   $('#alBody').onclick=e=>{const r=e.target.closest('[data-id]');if(r){openDs(r.dataset.id);return}const o=e.target.closest('[data-org]');if(o){closeDrawers();setF('org',o.dataset.org)}};
   $('#btnSync').onclick=async()=>{if(S.busy)return;S.busy=true;try{await fullSync(false)}catch(e){setLive('err','ขาดการเชื่อมต่อ');pushEvent('err','ซิงก์ไม่สำเร็จ',e.message)}finally{S.busy=false;S.nextAt=Date.now()+CFG.poll*60000}};
-  $('#btnSet').onclick=()=>{$('#sCur').value=CFG.cur;$('#sBack').value=CFG.back;$('#sPoll').value=CFG.poll;$('#sStrict').checked=CFG.strict;$('#sXls').checked=CFG.xls;$('#sSound').checked=CFG.sound;$('#sNotif').checked=CFG.notif;$('#sProv').checked=CFG.prov;openDrawer('#dSet')};
+  $('#btnSet').onclick=()=>{$('#sFy').checked=CFG.fyAuto!==false;$$('.fyN').forEach(e=>e.textContent=DEF.cur+1);$('#sCur').disabled=$('#sFy').checked;$('#sCur').value=CFG.fyAuto!==false?DEF.cur:CFG.cur;$('#sBack').value=CFG.back;$('#sPoll').value=CFG.poll;$('#sStrict').checked=CFG.strict;$('#sXls').checked=CFG.xls;$('#sSound').checked=CFG.sound;$('#sNotif').checked=CFG.notif;$('#sProv').checked=CFG.prov;openDrawer('#dSet')};
   $('#sNotif').onchange=e=>{if(e.target.checked&&'Notification'in window&&Notification.permission!=='granted')Notification.requestPermission().then(p=>{if(p!=='granted')e.target.checked=false})};
-  $('#sSave').onclick=()=>{CFG={cur:+$('#sCur').value||DEF.cur,back:Math.max(1,+$('#sBack').value||DEF.back),poll:Math.max(1,+$('#sPoll').value||DEF.poll),strict:$('#sStrict').checked,xls:$('#sXls').checked,sound:$('#sSound').checked,notif:$('#sNotif').checked,prov:$('#sProv').checked};
+  $('#sSave').onclick=()=>{CFG={fyAuto:$('#sFy').checked,cur:$('#sFy').checked?DEF.cur:(+$('#sCur').value||DEF.cur),back:Math.max(1,+$('#sBack').value||DEF.back),poll:Math.max(1,+$('#sPoll').value||DEF.poll),strict:$('#sStrict').checked,xls:$('#sXls').checked,sound:$('#sSound').checked,notif:$('#sNotif').checked,prov:$('#sProv').checked};
     LS.set('gdhm.cfg',CFG);closeDrawers();applyScope();renderAll();renderSync();fetchViews();['prov','nat'].forEach(k=>{if(S.store[k].ok)LS.set('gdhm.snap.v3.'+k,snapshotOf(k))});LS.set('gdhm.snapcfg',[CFG.cur,CFG.back,CFG.strict,CFG.xls,CFG.prov].join('|'));S.nextAt=Date.now()+CFG.poll*60000;toast({type:'info',t:'บันทึกการตั้งค่าแล้ว',d:'ตรวจใหม่ตามเกณฑ์ปี '+CFG.cur+' ย้อนหลัง '+CFG.back+' ปี'})};
 }
 
@@ -1970,7 +1971,7 @@ function bind(){
   const R=(c.rounds||[]).filter(r=>r.due&&r.on!==false).sort((p,q)=>p.due<q.due?-1:1);const r=R.find(r=>end(r.due)>=Date.now()-14*864e5)||null;const st=document.getElementById('rstrip');
   if(r){st.hidden=false;const tk=()=>{const ms=end(r.due)-Date.now(),A=Math.abs(ms);st.classList.toggle('x',ms<0);st.innerHTML=`<span>⏰ กำหนดส่ง${esc(r.name?' '+r.name:'')}: <b>${thD(r.due)}</b></span><span class="cdx">${ms<0?'เลยกำหนด':'เหลือ'} <span>${Math.floor(A/864e5)} วัน</span><span>${pd(Math.floor(A%864e5/36e5))}:${pd(Math.floor(A%36e5/6e4))}:${pd(Math.floor(A%6e4/1e3))}</span></span><a href="guide.html#fill" target="_blank" rel="noopener">✨ ตัวช่วยกรอกปีใหม่ →</a>`};tk();setInterval(tk,1000)}
   if(c.exempt&&Object.keys(c.exempt).length){S.exempt=c.exempt;try{if(S.store.prov.ok){applyScope();renderAll()}}catch(e){}}
-  const t=c.target||{};if(+t.year>2500&&LS.get('gdhm.admy',0)!==+t.year+'/'+(+t.back||5)){LS.set('gdhm.admy',+t.year+'/'+(+t.back||5));if(CFG.cur!==+t.year||CFG.back!==(+t.back||5)){CFG.cur=+t.year;CFG.back=+t.back||5;LS.set('gdhm.cfg',CFG);try{applyScope();renderAll()}catch(e){}}}
+  const t=Object.assign({},c.target||{});if(t.auto!==false)t.year=DEF.cur;if(+t.year>2500&&LS.get('gdhm.admy',0)!==+t.year+'/'+(+t.back||5)){LS.set('gdhm.admy',+t.year+'/'+(+t.back||5));if(CFG.cur!==+t.year||CFG.back!==(+t.back||5)){CFG.cur=+t.year;CFG.back=+t.back||5;LS.set('gdhm.cfg',CFG);try{applyScope();renderAll()}catch(e){}}}
  }).catch(()=>{})})();
 
 /* ---------- system health (GitHub Actions) ---------- */

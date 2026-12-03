@@ -1398,7 +1398,7 @@ header.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const CAT='https://nongbualamphu.gdcatalog.go.th';let CUR=2569,Y0=2564;
+const CAT='https://nongbualamphu.gdcatalog.go.th';let CUR=(d=>d.getUTCFullYear()+543-(d.getUTCMonth()>=9?0:1))(new Date(Date.now()+252e5)),Y0=CUR-5;
 const GUIDE='https://nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/guide.html',DASH='https://nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/';
 const onPages=/github\.io$/.test(location.hostname);
 if(!onPages){$('#dashLink').href=DASH;$('#orgRep').href=DASH}
@@ -1540,7 +1540,9 @@ const paintPipe=()=>{if(!$('#pipe'))return;const f=CFG.flow||{};const ev=Math.ma
  clearInterval(pT);tk();pT=setInterval(tk,15000)};
 const paintContact=()=>{const c=CFG.contact||{};const ct=document.querySelector('#contact .ct');if(!ct)return;
  if(c.line&&!$('#ctLine')){const a=document.createElement('a');a.className='cc';a.id='ctLine';a.href=c.line;a.target='_blank';a.rel='noopener';a.innerHTML='<span class="ci" style="--g:linear-gradient(135deg,#06c755,#04a144)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5C21 7.4 17 4 12 4S3 7.4 3 11.5c0 3.7 3.2 6.8 7.6 7.4.3.1.7.2.8.5l.1 1.6s.1.6.6.3c.5-.3 4.5-2.7 6.4-4.8 1-1.1 1.5-2.6 1.5-5z"/></svg></span><b>กลุ่ม LINE</b><small>ถาม-ตอบ และรับประกาศ</small>';ct.prepend(a)}};
-const applyCfg=()=>{CUR=+(CFG.target&&CFG.target.year)||2569;Y0=CUR-(+(CFG.target&&CFG.target.back)||5);paintAnn();paintDue();paintTL();paintPipe();paintContact();if(DATA&&$('#org').value)showOrg($('#org').value)};
+const FYC=()=>{const d=new Date(Date.now()+252e5);return d.getUTCFullYear()+543-(d.getUTCMonth()>=9?0:1)};
+const shiftYears=dy=>{if(!dy||shiftYears.done===dy)return;const prev=shiftYears.done||0;const k=dy-prev;shiftYears.done=dy;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('script,style,textarea,input,[data-noy]')?2:/25[5-7]\d/.test(n.nodeValue)?1:2});const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>n.nodeValue=n.nodeValue.replace(/(^|[^\d])(25[5-7]\d)(?!\d)/g,(m,a,y)=>a+(+y+k)))};
+const applyCfg=()=>{const T=CFG.target||{};CUR=T.auto!==false?FYC():(+T.year||FYC());shiftYears(CUR-2569);Y0=CUR-(+(CFG.target&&CFG.target.back)||5);paintAnn();paintDue();paintTL();paintPipe();paintContact();if(DATA&&$('#org').value)showOrg($('#org').value)};
 fetch((onPages?'':DASH)+'data/config.json?v='+Math.floor(Date.now()/6e4),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{CFG=merge(JSON.parse(JSON.stringify(CFG0)),j);applyCfg()}).catch(()=>applyCfg());
 
 /* ================= JSONP to Catalog ================= */
