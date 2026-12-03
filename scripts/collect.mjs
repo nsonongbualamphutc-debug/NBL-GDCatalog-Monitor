@@ -22,7 +22,7 @@ const DEF = Function('return ' + html.match(/const DEF=(\{[^;]*\});/)[1])();
 const CFG = Object.assign({}, DEF);
 // admin-controlled target year (data/config.json written by admin.html)
 let ADM = {};
-try { const ac = ADM = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'config.json'), 'utf8')); if (ac.target) { if (+ac.target.year > 2500) CFG.cur = +ac.target.year; if (+ac.target.back > 0) CFG.back = +ac.target.back; } } catch {}
+try { const ac = ADM = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'config.json'), 'utf8')); if (ac.target) { if (ac.target.auto === false && +ac.target.year > 2500) CFG.cur = +ac.target.year; /* auto = ปีงบประมาณ (DEF.cur) */ if (+ac.target.back > 0) CFG.back = +ac.target.back; } } catch {}
 const S = { orgs: {}, store: { prov: { orgs: [], raw: [], ok: false }, nat: { orgs: [], raw: [], ok: false } }, deep: {} };
 if (ADM.exempt && typeof ADM.exempt === 'object') S.exempt = ADM.exempt; // ชุดข้อมูลเอกสารที่ผู้ดูแลยกเว้น — ไม่นับในตัวเลขรวม
 const C = Function('CFG', 'S', core + '\nreturn {SRCS,analyze,scoped,ISSUES,toBE,tsOf,yearColOf,yearsOfVal,PBI:typeof PBI!=="undefined"?PBI:{}};')(CFG, S);
