@@ -36,11 +36,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      # ใช้ Node รุ่น LTS ล่าสุดเสมอ (lts/*) ไม่ต้องตามแก้เมื่อรุ่นเก่าหมดซัพพอร์ต
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 'lts/*'
 
       - name: เก็บข้อมูลและตรวจตามเกณฑ์ ทุกชั่วโมงต่อเนื่อง
         env:
@@ -56,7 +57,10 @@ jobs:
             git pull --rebase --autostash -q || git rebase --abort || true
             F=0; [ "$i" = "1" ] && F="${FORCE0:-0}"
             echo "::group::รอบที่ $i · $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
-            FORCE="$F" timeout 40m node scripts/collect.mjs || echo "::warning::รอบที่ $i เก็บข้อมูลไม่สำเร็จ จะลองใหม่รอบหน้า"
+            if FORCE="$F" timeout 40m node scripts/collect.mjs; then RC=0; else RC=$?; echo "::warning::รอบที่ $i เก็บข้อมูลไม่สำเร็จ (code $RC) จะลองใหม่รอบหน้า"; fi
+            # สัญญาณชีพ (data/status.json): หน้าผู้ดูแลใช้เตือนเมื่อเก็บข้อมูลล้มเหลวติดกัน หรือระบบเงียบหาย
+            # บันทึกเมื่อสถานะเปลี่ยน หรือทุก 6 ชม. (ไม่ให้ commit ทุกชั่วโมง)
+            RC=$RC node -e "const fs=require('fs'),f='data/status.json';let s={};try{s=JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){}const now=Date.now(),ok=process.env.RC==='0',key=x=>JSON.stringify([x.fail||0,Math.floor((x.beat||0)/216e5)]);const before=key(s);s.beat=now;if(ok){s.ok=now;s.fail=0}else{s.fail=(s.fail||0)+1;s.err=now;s.code=+process.env.RC}if(before!==key(s)||!fs.existsSync(f))fs.writeFileSync(f,JSON.stringify(s))" || true
             git add data
             if git diff --cached --quiet; then
               echo "ไม่มีข้อมูลเปลี่ยนแปลง"
