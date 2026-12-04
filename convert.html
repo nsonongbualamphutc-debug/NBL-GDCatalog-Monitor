@@ -5,8 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ตัวแปลงไฟล์ให้เป็น Machine Readable · ระบบบัญชีข้อมูลจังหวัดหนองบัวลำภู</title>
 <meta name="description" content="นำไฟล์ Excel/CSV หรือคัดลอกตารางจาก Word/PDF มาแปลงเป็นไฟล์ CSV แบบ Machine Readable ตามหลักเกณฑ์ GD Catalog ได้ทันที ประมวลผลในเครื่อง ไม่อัปโหลดข้อมูลออกไป">
-<link rel="icon" href="assets/guide/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/guide/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/convert/app-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/convert/app-192.png">
+<link rel="apple-touch-icon" href="assets/convert/app-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ตัวแปลงตาราง Excel เป็น CSV (Machine Readable) · GD Catalog หนองบัวลำภู">
+<meta property="og:description" content="แปลงตารางรายงานที่มีหัวหลายชั้น เซลล์ผสาน ให้เป็น CSV ตามหลักเกณฑ์ GD Catalog ประมวลผลในเครื่อง ไม่ส่งไฟล์ออก">
+<meta property="og:url" content="https://nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/convert.html">
+<meta property="og:image" content="https://nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/assets/convert/og-convert.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="th_TH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/assets/convert/og-convert.jpg">
 <meta name="theme-color" content="#0e9488">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -163,6 +173,23 @@ table.g thead th input:focus{outline:2px solid var(--mint);border-style:solid}
  html{-webkit-text-size-adjust:100%}*{-webkit-tap-highlight-color:transparent}
 }
 @media (hover:none){[class]:hover{transform:none}}
+
+/* ===== ภาพ 3D ชุด v1.1 ===== */
+.hgrid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.hv{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;box-shadow:0 30px 60px -28px rgba(0,0,0,.75),0 0 0 1px rgba(94,234,212,.25);transform:perspective(1200px) rotateY(-6deg);transition:transform .6s}
+.hv:hover{transform:perspective(1200px) rotateY(0)}
+.hv img{width:100%;height:100%;object-fit:cover;display:block}
+.hv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(3,38,52,.35))}
+.steps li img{width:34px;height:34px;object-fit:contain;margin:-4px -2px -4px 0;filter:drop-shadow(0 3px 6px rgba(14,116,144,.3))}
+.steps li b{display:none}
+.card h2 .n{display:none}
+.card h2 .h2i{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(14,116,144,.3))}
+.card{position:relative;isolation:isolate}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url(assets/convert/cv-card.webp) right center/cover no-repeat;opacity:.55;-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000 90%);mask-image:linear-gradient(90deg,transparent 35%,#000 90%);z-index:-1;pointer-events:none}
+.cvp-h>div{position:relative}
+.cvp-ic{width:56px;height:56px;float:left;margin:0 12px 4px 0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+@media (max-width:1100px){.hgrid{grid-template-columns:minmax(0,1fr)}.hv{transform:none;max-width:640px}}
+@media (max-width:640px){.hv{display:none}.card::before{opacity:.3}}
 </style>
 </head>
 <body>
@@ -175,33 +202,20 @@ table.g thead th input:focus{outline:2px solid var(--mint);border-style:solid}
    <p>ไฟล์ที่มีชื่อรายงานด้านบน หัวตารางหลายชั้น ผสานเซลล์ ปีกางเป็นคอลัมน์ ตัวเลขมีลูกน้ำ หรือคัดลอกตารางมาจาก Word/PDF ระบบจะจัดให้เป็นไฟล์ CSV ตามหลักเกณฑ์ พร้อมอัปโหลดขึ้น GD Catalog ทันที</p>
    <p style="margin:0 0 14px"><a href="#demo" data-cvp-open style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;background:linear-gradient(135deg,#14b8a6,#0ea5e9);color:#fff;text-decoration:none;font-family:Kanit;font-weight:500;box-shadow:0 12px 26px -12px rgba(14,165,233,.9)">▶ ดูวิดีโอสาธิต 2 นาที</a></p><div class="pts"><span>🔒 ประมวลผลในเครื่อง ไม่ส่งข้อมูลออก</span><span>📅 แปลงปีเป็น พ.ศ.</span><span>🧮 ไม่คำนวณค่าใหม่</span><span>📘 สร้าง Data Dictionary</span></div>
   </div>
-  <div class="morph" aria-hidden="true">
-   <div class="sheet s1"><div class="sh"><span>ก่อน · ตารางรายงาน</span><span>✗</span></div><table>
-    <tr><td colspan="5" class="mg">ตาราง 3 จำนวนผู้มีงานทำ จำแนกตามเพศ</td></tr>
-    <tr><td rowspan="2">อำเภอ</td><td colspan="2" class="mg">2567</td><td colspan="2" class="mg">2568</td></tr>
-    <tr><td>ชาย</td><td>หญิง</td><td>ชาย</td><td>หญิง</td></tr>
-    <tr><td>เมือง</td><td class="bad">12,450</td><td class="bad">11,802</td><td class="bad">12,610</td><td>-</td></tr>
-    <tr><td>นากลาง</td><td class="bad">๘,๒๐๔</td><td>7,955</td><td>8,330</td><td>8,014</td></tr>
-    <tr><td colspan="5" style="color:#8a6a2a">ที่มา: สำนักงานสถิติจังหวัด</td></tr></table></div>
-   <div class="arrow"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-   <div class="sheet s2"><div class="sh"><span>หลัง · Machine Readable</span><span>✓</span></div><table>
-    <tr style="font-weight:700;background:#e6f6f4"><td>ปี</td><td>อำเภอ</td><td>เพศ</td><td>จำนวน</td></tr>
-    <tr><td>2567</td><td>เมือง</td><td>ชาย</td><td>12450</td></tr><tr><td>2567</td><td>เมือง</td><td>หญิง</td><td>11802</td></tr>
-    <tr><td>2567</td><td>นากลาง</td><td>ชาย</td><td>8204</td></tr><tr><td>2568</td><td>เมือง</td><td>ชาย</td><td>12610</td></tr><tr><td>2568</td><td>เมือง</td><td>หญิง</td><td>0</td></tr></table></div>
-  </div>
+  <div class="hv" aria-hidden="true"><img src="assets/convert/cv-hero.webp" alt="" width="1600" height="900" fetchpriority="high"></div>
  </div>
 </div></header>
 
 <main><div class="wrap">
  <div class="cvp" id="demo" data-dur="131.8" data-ch='[[0, "แนะนำ"], [9, "นำเข้าไฟล์ GPP"], [17, "ตรวจโครงสร้าง"], [30, "คอลัมน์ & กรองจังหวัด"], [42, "ผลลัพธ์ & ตั้งชื่อ"], [62, "ดาวน์โหลด"], [65, "หัวข้อย่อย + เดือน"], [85, "สองตารางข้างกัน"], [90, "ไตรมาส / เลขข้อ"], [96, "ไม่มีหัวตาราง"], [110, "แยกแผ่นตามปี"], [125, "สรุป"]]'>
- <div class="cvp-h"><div><span class="cvp-tag">▶ วิดีโอสาธิต · บันทึกจากการใช้งานจริง</span><h3>ดูไปด้วย ทำไปด้วย — สาธิตการแปลงไฟล์จริง 2 นาที</h3><p>กด <b>📌 ลอยมุมจอ</b> วิดีโอจะลอยอยู่มุมขวาล่าง แล้วเลื่อนลงไปทำตามได้เลย (เมื่อเลื่อนลงขณะเล่นอยู่ ระบบจะลอยให้อัตโนมัติ)</p></div><ol class="cvp-ch"></ol></div>
+ <div class="cvp-h"><div><img class="cvp-ic" src="assets/guide/ic-video.webp" alt="" width="56" height="56"><span class="cvp-tag">▶ วิดีโอสาธิต · บันทึกจากการใช้งานจริง</span><h3>ดูไปด้วย ทำไปด้วย — สาธิตการแปลงไฟล์จริง 2 นาที</h3><p>กด <b>📌 ลอยมุมจอ</b> วิดีโอจะลอยอยู่มุมขวาล่าง แล้วเลื่อนลงไปทำตามได้เลย (เมื่อเลื่อนลงขณะเล่นอยู่ ระบบจะลอยให้อัตโนมัติ)</p></div><ol class="cvp-ch"></ol></div>
  <div class="cvp-scr"><div class="cvp-br"><i></i><i></i><i></i><span class="cvp-lock">🔒</span><span class="cvp-url">nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/convert.html</span></div>
-  <div class="cvp-vw"><video src="assets/guide/convert-demo.mp4" poster="assets/guide/convert-demo.jpg" preload="metadata" playsinline></video><button class="cvp-big" type="button" aria-label="เล่นวิดีโอ">▶</button></div></div>
+  <div class="cvp-vw"><video src="assets/guide/convert-demo.mp4" poster="assets/guide/cv-poster.webp" preload="metadata" playsinline></video><button class="cvp-big" type="button" aria-label="เล่นวิดีโอ">▶</button></div></div>
  <div class="cvp-c"><button class="cvp-pp" type="button" aria-label="เล่น/หยุด">▶</button><span class="cvp-t">0:00 / 2:11</span><div class="cvp-bar"><div class="cvp-ticks"></div><div class="cvp-fill"></div></div><span class="cvp-now"></span><button class="cvp-sp" type="button" title="ความเร็ว">1×</button><button class="cvp-mn" type="button" title="ย่อ/ขยาย">—</button><button class="cvp-pin" type="button" title="ลอยวิดีโอไว้มุมจอ แล้วทำตามไปด้วย">📌 ลอยมุมจอ</button><button class="cvp-fs" type="button" title="เต็มจอ">⛶</button></div>
 </div>
- <ol class="steps" id="steps"><li class="on"><b>1</b>นำเข้าไฟล์</li><li><b>2</b>ตรวจโครงสร้างตาราง</li><li><b>3</b>กำหนดคอลัมน์</li><li><b>4</b>ดาวน์โหลดไฟล์</li></ol>
+ <ol class="steps" id="steps"><li class="on"><img src="assets/convert/cv-step1.webp" alt="" width="34" height="34"><b>1</b>นำเข้าไฟล์</li><li><img src="assets/convert/cv-step2.webp" alt="" width="34" height="34"><b>2</b>ตรวจโครงสร้างตาราง</li><li><img src="assets/convert/cv-step3.webp" alt="" width="34" height="34"><b>3</b>กำหนดคอลัมน์</li><li><img src="assets/convert/cv-step4.webp" alt="" width="34" height="34"><b>4</b>ดาวน์โหลดไฟล์</li></ol>
 
- <section class="card" id="c1"><h2><span class="n">1</span>นำเข้าไฟล์หรือวางตาราง</h2><p class="sub">รองรับ Excel (.xlsx .xls .ods) และ CSV ถ้ามีแต่ไฟล์ PDF หรือ Word ให้คัดลอกตาราง แล้ววางในช่องด้านขวา</p>
+ <section class="card" id="c1"><h2><span class="n">1</span><img class="h2i" src="assets/convert/cv-step1.webp" alt="" width="44" height="44">นำเข้าไฟล์หรือวางตาราง</h2><p class="sub">รองรับ Excel (.xlsx .xls .ods) และ CSV ถ้ามีแต่ไฟล์ PDF หรือ Word ให้คัดลอกตาราง แล้ววางในช่องด้านขวา</p>
   <div class="in2">
    <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.ods,.csv,.tsv,.txt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><b>ลากไฟล์มาวาง หรือคลิกเลือกไฟล์</b><small id="fname">Excel · CSV · ไม่เกิน 30 MB</small></label>
    <div><textarea id="paste" placeholder="วางตารางที่คัดลอกจาก Word, PDF, เว็บไซต์ หรือ Excel ที่นี่ (Ctrl+V)"></textarea>
@@ -210,7 +224,7 @@ table.g thead th input:focus{outline:2px solid var(--mint);border-style:solid}
   <div class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>ไฟล์ถูกอ่านและแปลงในเบราว์เซอร์ของท่านเท่านั้น ไม่มีการอัปโหลดไปที่ใด และระบบไม่คำนวณหรือสร้างค่าตัวเลขใหม่ ใช้เฉพาะค่าที่มีในไฟล์</span></div>
  </section>
 
- <section class="card hide" id="c2"><h2><span class="n">2</span>ตรวจโครงสร้างตาราง</h2><p class="sub">ระบบเดาตำแหน่งชื่อรายงาน หัวตาราง และหมายเหตุท้ายตารางให้แล้ว ถ้าไม่ตรงปรับได้ด้วยปุ่ม − / +</p>
+ <section class="card hide" id="c2"><h2><span class="n">2</span><img class="h2i" src="assets/convert/cv-step2.webp" alt="" width="44" height="44">ตรวจโครงสร้างตาราง</h2><p class="sub">ระบบเดาตำแหน่งชื่อรายงาน หัวตาราง และหมายเหตุท้ายตารางให้แล้ว ถ้าไม่ตรงปรับได้ด้วยปุ่ม − / +</p>
   <div class="ctl">
    <label class="f">แผ่นงาน (Sheet)<select id="sheet"></select></label>
    <div class="f">หัวตารางเริ่มที่แถว<div class="num"><button type="button" data-n="hs" data-d="-1">−</button><span id="hs">1</span><button type="button" data-n="hs" data-d="1">+</button></div></div>
@@ -226,7 +240,7 @@ table.g thead th input:focus{outline:2px solid var(--mint);border-style:solid}
   </div>
  </section>
 
- <section class="card hide" id="c3"><h2><span class="n">3</span>กำหนดคอลัมน์</h2><p class="sub">“มิติ” คือคอลัมน์ที่บอกว่าข้อมูลเป็นของใคร/อะไร เช่น อำเภอ ประเภท ส่วน “ค่าข้อมูล” คือคอลัมน์ตัวเลข ถ้ามีหลายคอลัมน์ ระบบจะเรียงลงมาเป็นแถว และย้ายชื่อหัวคอลัมน์ไปเป็นคอลัมน์ใหม่</p>
+ <section class="card hide" id="c3"><h2><span class="n">3</span><img class="h2i" src="assets/convert/cv-step3.webp" alt="" width="44" height="44">กำหนดคอลัมน์</h2><p class="sub">“มิติ” คือคอลัมน์ที่บอกว่าข้อมูลเป็นของใคร/อะไร เช่น อำเภอ ประเภท ส่วน “ค่าข้อมูล” คือคอลัมน์ตัวเลข ถ้ามีหลายคอลัมน์ ระบบจะเรียงลงมาเป็นแถว และย้ายชื่อหัวคอลัมน์ไปเป็นคอลัมน์ใหม่</p>
   <div class="cols" id="cols"></div>
   <div class="opts">
    <label class="opt"><input type="checkbox" id="oFill" checked><span><b>เติมค่าซ้ำในเซลล์ว่างของคอลัมน์มิติ</b><small>แทนเซลล์ผสาน เช่น ชื่ออำเภอที่เขียนไว้แถวแรกของกลุ่ม</small></span></label>
@@ -244,7 +258,7 @@ table.g thead th input:focus{outline:2px solid var(--mint);border-style:solid}
   </div>
  </section>
 
- <section class="card hide" id="c4"><h2><span class="n">4</span>ผลลัพธ์และดาวน์โหลด</h2><p class="sub">ตรวจตัวอย่างข้อมูลด้านล่าง ถ้าถูกต้องให้ดาวน์โหลดไฟล์ไปอัปโหลดเป็นทรัพยากรบน GD Catalog</p>
+ <section class="card hide" id="c4"><h2><span class="n">4</span><img class="h2i" src="assets/convert/cv-step4.webp" alt="" width="44" height="44">ผลลัพธ์และดาวน์โหลด</h2><p class="sub">ตรวจตัวอย่างข้อมูลด้านล่าง ถ้าถูกต้องให้ดาวน์โหลดไฟล์ไปอัปโหลดเป็นทรัพยากรบน GD Catalog</p>
   <div class="kpis" id="kpis"></div>
   <div class="res">
    <div><div class="gridw" style="max-height:470px"><table class="g" id="out"></table></div><p class="hint">✎ แก้ชื่อคอลัมน์ได้ที่หัวตารางด้านบน</p><div id="fnotes"></div><ul class="notes" id="notes"></ul></div>
