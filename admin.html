@@ -447,6 +447,10 @@ body{background:radial-gradient(900px 600px at 85% -10%,light-dark(rgba(122,92,2
    <div class="cd" style="margin-top:16px"><h3>▶ สั่งตรวจเดี๋ยวนี้ <small id="flLast"></small></h3>
     <div class="row"><button class="b p" id="fRun" type="button">▶ ตรวจทันที</button><label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="fForce"> ตรวจเนื้อข้อมูลและยอดเข้าชมใหม่ด้วย (ช้ากว่า)</label><button class="b sm" id="fRef" type="button">↻ สถานะล่าสุด</button></div>
     <div class="runs" id="fRuns"><div class="empty">ต้องตั้งค่า GitHub token ก่อน (เมนูความปลอดภัย &amp; GitHub)</div></div></div>
+   <div class="cd" style="margin-top:16px"><h3>📊 รายงาน Power BI ของแต่ละประเด็น <small id="pbAt"></small></h3>
+    <p style="font-size:13.5px;color:var(--ink2);margin:-4px 0 10px">ระบบอ่านเวลารีเฟรชจริงจากลิงก์ <b>Publish to web</b> (app.powerbi.com/view?r=…) ทุกชั่วโมง แล้วแจ้งในหน้าตามประเด็นเมื่อรายงานค้าง หรือมีข้อมูลใหม่บน Catalog ที่ยังไม่ขึ้นใน Power BI · ถ้าเผยแพร่รายงานใหม่ ให้วางลิงก์ใหม่ที่นี่แล้วกด ⬆ เผยแพร่</p>
+    <div class="tw"><table class="tb" id="pbT"></table></div>
+   </div>
   </section>
 
   <!-- CONTACT -->
@@ -515,7 +519,7 @@ const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok||'�
 const FYC=()=>{const d=new Date(Date.now()+252e5);return d.getUTCFullYear()+543-(d.getUTCMonth()>=9?0:1)};
 const DEF={v:1,target:{year:FYC(),back:5,auto:true},view:{scope:'prov',src:'prov'},rounds:[],orgDue:{},notified:{},announce:{on:false,level:'info',text:'',until:''},
  contact:{unit:'สำนักงานสถิติจังหวัดหนองบัวลำภู',phone:'0 4231 6736',phone2:'0 4231 6737',email:'saraban_nblamphu@nso.mail.go.th',line:''},
- flow:{every:1,minute:7,pbi:'06:00',ds:'1–5 นาที'},visitor:{on:true,url:'',days:180},exempt:{},log:[]};
+ flow:{every:1,minute:7,pbi:'06:00',ds:'1–5 นาที'},visitor:{on:true,url:'',days:180},pbiLinks:{},exempt:{},log:[]};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k]}return a};
 
@@ -581,7 +585,7 @@ const stB=o=>o.st==='ok'?'<span class="st ok">ครบแล้ว</span>':o.st
 const pbar=p=>`<span class="pb"><i style="width:${Math.round(p*100)}%;background:${p>=.999?'var(--ok)':p>=.6?'#f59e0b':'var(--bad)'}"></i></span>${Math.round(p*100)}%`;
 
 /* ---------- dirty + publish ---------- */
-const LBL={target:'ปีเป้าหมาย',rounds:'รอบการส่งข้อมูล',orgDue:'กำหนดส่งรายหน่วยงาน',notified:'สถานะแจ้งเตือน',announce:'ประกาศ',contact:'ข้อมูลติดต่อ',flow:'การไหลข้อมูล',exempt:'ชุดข้อมูลที่ยกเว้น',auth:'รหัสผ่านผู้ดูแล',view:'ค่าเริ่มต้นการแสดงผล',visitor:'แบบฟอร์มผู้เข้าชม'};
+const LBL={target:'ปีเป้าหมาย',rounds:'รอบการส่งข้อมูล',orgDue:'กำหนดส่งรายหน่วยงาน',notified:'สถานะแจ้งเตือน',announce:'ประกาศ',contact:'ข้อมูลติดต่อ',flow:'การไหลข้อมูล',exempt:'ชุดข้อมูลที่ยกเว้น',auth:'รหัสผ่านผู้ดูแล',view:'ค่าเริ่มต้นการแสดงผล',visitor:'แบบฟอร์มผู้เข้าชม',pbiLinks:'ลิงก์รายงาน Power BI'};
 const diffs=()=>{const a=JSON.parse(PUB);return Object.keys(LBL).filter(k=>JSON.stringify(a[k]??null)!==JSON.stringify(CF[k]??null))};
 const dirty=()=>{const d=diffs();const c=$('#sChip');if(d.length){c.className='chip dr';c.textContent='ร่าง · '+d.length+' ส่วนยังไม่เผยแพร่'}else{c.className='chip ok';c.textContent='เผยแพร่แล้ว ✓'}$('#pubB').disabled=!d.length;LS.set('gdadm.draft',JSON.stringify(CF))};
 const b64=s=>{const u=enc.encode(s);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
@@ -774,6 +778,21 @@ $('#vsP').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!
 $('#vsS').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;VSF.s=b.dataset.s;$$('#vsS button').forEach(x=>x.classList.toggle('on',x===b));vsRender()});
 $('#vsR').addEventListener('click',()=>vsLoad(true));
 $('#vsCsv').addEventListener('click',()=>{const L=vsRows();if(!L.length){toast('ไม่มีข้อมูลในช่วงนี้');return}const H=['เวลา','รหัสเครื่อง','ประเภทการบันทึก','พื้นที่','จังหวัด','ประเภทหน่วยงาน','ชื่อหน่วยงาน','วัตถุประสงค์','หน้า','อุปกรณ์'];const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const t=[H,...L.map(r=>[new Date(r[0]+252e5).toISOString().slice(0,16).replace('T',' '),r[1],r[2]==='reg'?'ลงทะเบียนใหม่':'กลับมาซ้ำ',r[3]==='in'?'ในจังหวัด':'ต่างจังหวัด',r[4],r[5],r[6],r[7],r[8],r[9]])].map(x=>x.map(q).join(',')).join('\r\n');const b=new Blob(['﻿'+t],{type:'text/csv;charset=utf-8'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='ผู้เข้าชม_'+new Date(Date.now()+252e5).toISOString().slice(0,10)+'.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2e3)});
+
+/* ---------- ลิงก์รายงาน Power BI ต่อประเด็น ---------- */
+let PBDEF=null,PBR=null;
+const pbKey=u=>{try{const r=new URL(u).searchParams.get('r');const j=JSON.parse(atob(decodeURIComponent(r)));return /^[0-9a-f-]{36}$/i.test(j.k)?j.k:null}catch(e){return null}};
+const pbLoad=async()=>{if(!PBDEF){try{const h=await fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const i=h.indexOf('const ISSUES=');const seg=h.slice(i,h.indexOf('];',i));PBDEF=[...seg.matchAll(/g:'([^']+)'[^}]*?em:'([^']*)'[^}]*?pbi:'([^']+)'/g)].map(m=>({g:m[1],em:m[2],u:m[3]}))}catch(e){PBDEF=[]}}
+ try{PBR=await gj('pbi_refresh.json')}catch(e){PBR=null}};
+const pbAgo=t=>{if(!t)return'–';const d=(Date.now()-t)/864e5;return d<1?Math.max(1,Math.round(d*24))+' ชม.ที่แล้ว':Math.floor(d)+' วันที่แล้ว'};
+const pbRender=()=>{const L=CF.pbiLinks=CF.pbiLinks||{};if(!PBDEF){$('#pbT').innerHTML='<tbody><tr><td class="empty">กำลังโหลด…</td></tr></tbody>';return}
+ const chk=PBR?Math.max(0,...Object.values(PBR.reports||{}).map(r=>r.checkedAt||0)):0;$('#pbAt').textContent=chk?'ตรวจล่าสุด '+thDT(chk):'ยังไม่มีผลตรวจ (รอระบบรอบถัดไป)';
+ $('#pbT').innerHTML=`<thead><tr><th>ประเด็น</th><th>ลิงก์ Publish to web</th><th>รายงาน / รีเฟรชล่าสุด</th></tr></thead><tbody>${PBDEF.map(d=>{const u=L[d.g]||d.u;const k=pbKey(u);const r=PBR&&PBR.reports&&k&&PBR.reports[k];const fresh=r&&r.ok&&r.last&&Date.now()-r.last<30*36e5;
+  return`<tr><td class="org">${esc(d.em)} ${esc(d.g)}${L[d.g]?'<small>ใช้ลิงก์ที่กำหนดเอง</small>':''}</td><td style="min-width:280px"><input class="pbIn" data-g="${esc(d.g)}" value="${esc(u)}" spellcheck="false" style="width:100%;min-height:38px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:12.5px">${L[d.g]?`<button class="b sm pbRs" data-g="${esc(d.g)}" type="button" style="margin-top:4px">↺ ใช้ลิงก์เดิม</button>`:''}</td>
+  <td>${r?(r.ok?`<b>${esc(r.model||'')}</b><br><span style="color:${fresh?'var(--ok)':'var(--bad)'}">${fresh?'✓':'⚠'} รีเฟรช ${r.last?thDT(r.last)+' · '+pbAgo(r.last):'–'}</span>`:`<span style="color:var(--bad)">ตรวจไม่ได้ (${esc(r.err||'')})</span>`):(k?'<span style="color:var(--ink2)">รอระบบตรวจรอบถัดไป</span>':'<span style="color:var(--bad)">ลิงก์ไม่ถูกต้อง</span>')}</td></tr>`}).join('')}</tbody>`;
+ $$('#pbT .pbIn').forEach(i=>i.addEventListener('change',e=>{const g=e.target.dataset.g,v=e.target.value.trim(),d=PBDEF.find(x=>x.g===g);if(v&&!pbKey(v)){toast('ลิงก์ต้องเป็นแบบ app.powerbi.com/view?r=… (Publish to web)',5000);pbRender();return}if(!v||v===d.u)delete CF.pbiLinks[g];else CF.pbiLinks[g]=v;dirty();toast('บันทึกเป็นร่างแล้ว · กดเผยแพร่เพื่อให้มีผล');pbRender()}));
+ $$('#pbT .pbRs').forEach(b=>b.addEventListener('click',()=>{delete CF.pbiLinks[b.dataset.g];dirty();pbRender()}))};
+{const _fl=R.fl;R.fl=()=>{_fl&&_fl();pbRender();pbLoad().then(pbRender)}}
 R.ct=()=>{const c=CF.contact;$('#cU').value=c.unit||'';$('#cP').value=c.phone||'';$('#cP2').value=c.phone2||'';$('#cE').value=c.email||'';$('#cL').value=c.line||''};
 [['#cU','unit'],['#cP','phone'],['#cP2','phone2'],['#cE','email'],['#cL','line']].forEach(([s,k])=>$(s).addEventListener('input',e=>{CF.contact[k]=e.target.value.trim();dirty()}));
 
