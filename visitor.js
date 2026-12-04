@@ -62,6 +62,8 @@
     busy = false;
   };
   const logVisit = p => {
+    /* จำแบบต่ออายุ: เครื่องที่ใช้งานสม่ำเสมอ (เช่น จอแสดงผลในห้องประชุม) จะไม่ถูกถามซ้ำ นับ N วันจากการเข้าครั้งล่าสุด */
+    if (Date.now() - (p.at || 0) > 864e5) { p.at = Date.now(); ls.set(K, p) }
     const d = ls.get(DAYK, {});
     if (d[PAGE] === today()) return;
     d[PAGE] = today(); ls.set(DAYK, d);
@@ -286,6 +288,13 @@
       st.purpose = keep.purpose; $$('#vgPu button').forEach(x => x.classList.toggle('on', x.dataset.p === st.purpose)); upd();
     } else setTimeout(() => { const b = $('[data-scope]'); b && b.focus({ preventScroll: true }) }, 350);
   };
+
+  /* ---------- ปีลิขสิทธิ์ท้ายหน้า: "© 2569" → "© 2569–ปีปัจจุบัน" อัตโนมัติเมื่อขึ้นปีใหม่ ---------- */
+  const BE = new Date(Date.now() + 252e5).getUTCFullYear() + 543;
+  if (BE > 2569) {
+    const fix = () => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (/© ?2569(?![–-]\d)/.test(n.nodeValue)) { n.nodeValue = n.nodeValue.replace(/© ?2569(?![–-]\d)/g, '© 2569–' + BE); n.parentNode && n.parentNode.setAttribute && n.parentNode.setAttribute('data-noy', '') } };
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fix) : fix();
+  }
 
   /* ---------- เริ่มทำงาน ---------- */
   window.GDVisitor = { change: () => showGate(true), profile, flush };

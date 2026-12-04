@@ -1579,7 +1579,7 @@ const dsAll=async rid=>{const f=await jsonp('datastore_search',{resource_id:rid,
 
 /* ================= file readers (CSV + Excel) ================= */
 let XL=null;
-const loadXL=()=>XL||(XL=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=()=>window.XLSX?ok(window.XLSX):no(new Error('xlsx'));s.onerror=()=>{XL=null;no(new Error('xlsx'))};document.head.appendChild(s)}));
+const loadXL=()=>XL||(XL=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);/* โหลดจาก CDN ก่อน ถ้าไม่ได้ใช้สำเนาในระบบ (assets/vendor) */const L=['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','assets/vendor/xlsx.full.min.js'];const go=i=>{if(i>=L.length){XL=null;return no(new Error('xlsx'))}const s=document.createElement('script');s.src=L[i];s.onload=()=>window.XLSX?ok(window.XLSX):go(i+1);s.onerror=()=>{s.remove();go(i+1)};document.head.appendChild(s)};go(0)}));
 const decode=buf=>{let txt,utf=true;try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){utf=false;txt=new TextDecoder('windows-874').decode(buf)}return{R:parse(txt.replace(/^﻿/,'')),utf}};
 const readAny=f=>new Promise((ok,no)=>{const rd=new FileReader();rd.onerror=()=>no(new Error('read'));rd.onload=async()=>{try{
  if(/\.(xlsx|xls|ods)$/i.test(f.name)){const X=await loadXL();const wb=X.read(new Uint8Array(rd.result),{type:'array'});const ws=wb.Sheets[wb.SheetNames.find(n=>{const w=wb.Sheets[n];return w&&w['!ref']})||wb.SheetNames[0]];
