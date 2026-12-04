@@ -82,6 +82,10 @@ function doPost(e) {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const list = (Array.isArray(body.batch) ? body.batch : [body]).slice(0, 20);
     const cache = CacheService.getScriptCache();
+    // กันข้อมูลขยะ/ส่งถล่ม: รับไม่เกิน 600 รายการต่อชั่วโมงทั้งระบบ (ใช้งานจริงไม่ถึง)
+    const hk = 'h_' + Math.floor(Date.now() / 3600e3);
+    const used = Number(cache.get(hk) || 0);
+    if (used >= 600) return json_({ ok: true, n: 0, limited: true });
     const rows = [];
     list.forEach(function (r) {
       const v = clean_(r);
@@ -94,6 +98,7 @@ function doPost(e) {
       }
       rows.push(v);
     });
+    if (rows.length) cache.put(hk, String(used + rows.length), 3700);
     if (rows.length) {
       const lock = LockService.getScriptLock();
       lock.waitLock(8000);
@@ -116,18 +121,22 @@ function doGet(e) {
     const key = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
     if (!key || q.key !== key) return json_({ ok: false, err: 'key' });
     const sh = sheet_();
-    const n = sh.getLastRow() - 1;
-    if (n <= 0) return json_({ ok: true, rows: [], total: 0 });
-    const take = Math.min(n, 50000);
-    const vals = sh.getRange(sh.getLastRow() - take + 1, 1, take, HEAD.length).getValues();
+    const last = sh.getLastRow(), n = last - 1;
+    if (n <= 0) return json_({ ok: true, rows: [], total: 0, from: 0 });
     const since = Number(q.since) || 0;
+    // แถวเรียงตามเวลาที่บันทึก → หาแถวแรกของช่วงที่ขอด้วยการค้นหาแบบแบ่งครึ่ง (อ่านเร็วแม้ข้อมูลหลายแสนแถว)
+    const tAt = r => { const v = sh.getRange(r, 1).getValue(); return v instanceof Date ? v.getTime() : Date.parse(v) || 0; };
+    let lo = 2, hi = last;
+    if (since > 0) { while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (tAt(mid) < since) lo = mid + 1; else hi = mid; } if (tAt(lo) < since) lo = last + 1; }
+    const MAX = 120000; // อ่านได้สูงสุดต่อครั้ง (กันเกินเวลา 6 นาทีของ Apps Script)
+    const start = Math.max(lo, last - MAX + 1), cnt = last - start + 1;
     const rows = [];
-    vals.forEach(function (v) {
+    if (cnt > 0) sh.getRange(start, 1, cnt, HEAD.length).getValues().forEach(function (v) {
       const t = v[0] instanceof Date ? v[0].getTime() : Date.parse(v[0]) || 0;
       if (t < since) return;
       rows.push([t, v[1], v[2], v[3] === 'ในจังหวัด' ? 'in' : 'out', v[4], v[5], v[6], v[7], v[8], v[9]]);
     });
-    return json_({ ok: true, rows: rows, total: n, sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl() });
+    return json_({ ok: true, rows: rows, total: n, from: since, cut: start > lo, sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl() });
   }
   return json_({ ok: true, ping: 'gdhm-visitor', v: 1 });
 }

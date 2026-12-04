@@ -25,7 +25,7 @@ let ADM = {};
 try { const ac = ADM = JSON.parse(await fs.readFile(path.join(ROOT, 'data', 'config.json'), 'utf8')); if (ac.target) { if (ac.target.auto === false && +ac.target.year > 2500) CFG.cur = +ac.target.year; /* auto = ปีงบประมาณ (DEF.cur) */ if (+ac.target.back > 0) CFG.back = +ac.target.back; } } catch {}
 const S = { orgs: {}, store: { prov: { orgs: [], raw: [], ok: false }, nat: { orgs: [], raw: [], ok: false } }, deep: {} };
 if (ADM.exempt && typeof ADM.exempt === 'object') S.exempt = ADM.exempt; // ชุดข้อมูลเอกสารที่ผู้ดูแลยกเว้น — ไม่นับในตัวเลขรวม
-const C = Function('CFG', 'S', core + '\nreturn {SRCS,analyze,scoped,ISSUES,toBE,tsOf,yearColOf,yearsOfVal,PBI:typeof PBI!=="undefined"?PBI:{}};')(CFG, S);
+const C = Function('CFG', 'S', core + '\nreturn {SRCS,analyze,scoped,ISSUES,toBE,tsOf,yearColOf,yearsOfVal,PBI:typeof PBI!=="undefined"?PBI:{},pbiUrlFor:typeof pbiUrlFor!=="undefined"?pbiUrlFor:null};')(CFG, S);
 const API = k => C.SRCS[k].site + '/api/3/action/';
 
 // ---------- http ----------
@@ -210,9 +210,15 @@ if (FORCE || NOW - (pbic.updatedAt || 0) > 3 * 3600e3 - 300e3) {
 // ---------- Power BI: เวลารีเฟรชล่าสุดของรายงานแต่ละประเด็น (ทุกรอบ · อ่านจากหน้า Publish to web สาธารณะ ไม่ใช้ token) ----------
 {
   const prev = await readJSON('pbi_refresh.json', { reports: {} });
-  const links = Object.assign({}, ...(C.ISSUES || []).map(I => ({ [I.g]: I.pbi })), (ADM.pbiLinks && typeof ADM.pbiLinks === 'object') ? ADM.pbiLinks : {});
-  const keyOf = u => { try { const r = new URL(u).searchParams.get('r'); const j = JSON.parse(Buffer.from(decodeURIComponent(r), 'base64').toString('utf8')); return /^[0-9a-f-]{36}$/i.test(j.k) ? j.k : null; } catch { return null; } };
-  const issues = {}; for (const [g, u] of Object.entries(links)) { const k = u && keyOf(u); if (k) issues[g] = k; }
+  // ใช้กติกาเดียวกับแดชบอร์ด (pbiUrlFor ในบล็อก CORE): ลิงก์ผู้ดูแล → ลิงก์ที่แนบในชุดข้อมูลของกลุ่ม → ลิงก์ตั้งต้น
+  const OV = (ADM.pbiLinks && typeof ADM.pbiLinks === 'object') ? ADM.pbiLinks : {};
+  CFG.prov = false; { const sc = C.scoped('prov'); S.orgs = sc.orgs; var DSA = sc.raw.map(C.analyze); }
+  const keyOf = u => { try { const r = new URL(u).searchParams.get('r'); const j = JSON.parse(Buffer.from(r, 'base64').toString('utf8')); return /^[0-9a-f-]{36}$/i.test(j.k) ? j.k : null; } catch { return null; } };
+  const issues = {}, urls = {}, srcs = {};
+  for (const I of C.ISSUES || []) {
+    const pu = C.pbiUrlFor ? C.pbiUrlFor(I, DSA.filter(d => d.groups.includes(I.g)), OV[I.g]) : { u: OV[I.g] || I.pbi, src: OV[I.g] ? 'admin' : 'default' };
+    const k = pu.u && keyOf(pu.u); if (k) { issues[I.g] = k; urls[I.g] = pu.u; srcs[I.g] = pu.src; }
+  }
   const HOSTS = ['https://wabi-south-east-asia-d-primary-api.analysis.windows.net', 'https://wabi-south-east-asia-d-primary-redirect.analysis.windows.net', 'https://api.powerbi.com'];
   const reports = {};
   for (const k of [...new Set(Object.values(issues))]) {
@@ -236,8 +242,8 @@ if (FORCE || NOW - (pbic.updatedAt || 0) > 3 * 3600e3 - 300e3) {
     log('pbi refresh', k.slice(0, 8), m.displayName, new Date(last).toISOString());
   }
   // บันทึกเฉพาะเมื่อมีการเปลี่ยนแปลงจริง (ไม่ให้ commit ทุกชั่วโมงเพราะเวลาตรวจ)
-  const strip = o => JSON.stringify({ i: o.issues, r: Object.fromEntries(Object.entries(o.reports || {}).map(([k, v]) => [k, { ...v, checkedAt: 0 }])) });
-  const next = { updatedAt: NOW, issues, reports };
+  const strip = o => JSON.stringify({ i: o.issues, s: o.srcs, r: Object.fromEntries(Object.entries(o.reports || {}).map(([k, v]) => [k, { ...v, checkedAt: 0 }])) });
+  const next = { updatedAt: NOW, issues, urls, srcs, reports };
   if (strip(next) !== strip(prev) || NOW - (prev.updatedAt || 0) > 6 * 3600e3) await writeJSON('pbi_refresh.json', next);
 }
 
@@ -259,6 +265,10 @@ if (nat.length) entry.nat = stats('nat');
 const hi = history.findIndex(h => h.d === TODAY);
 if (hi >= 0) history[hi] = entry; else history.push(entry);
 history.sort((a, b) => a.d < b.d ? -1 : 1);
+// ลดขนาดประวัติอัตโนมัติ (แดชบอร์ดโหลดไฟล์นี้ทุกครั้ง): เก็บรายหน่วยงาน 120 วันล่าสุด · รายประเด็น 400 วัน · ยอดรวมเก็บ 3 ปี
+{ const age = d => (NOW - Date.parse(d + 'T00:00:00+07:00')) / 864e5;
+  for (const h of history) { const a = age(h.d); if (a <= 120) continue;
+    for (const sc of ['prov', 'prov_all', 'nat']) { const v = h[sc]; if (!v || typeof v !== 'object') continue; delete v.orgs; if (a > 400) delete v.issues; } } }
 await writeJSON('history.json', history.slice(-1100));
 
 // ---------- Power BI export: ตารางแบน CSV สำหรับ Power BI (Web.Contents อ่านได้โดยไม่ต้องใช้ Gateway) ----------
