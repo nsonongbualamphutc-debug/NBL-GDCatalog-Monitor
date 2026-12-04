@@ -190,8 +190,9 @@ let deep = await readJSON('deep.json', { updatedAt: 0, map: {} });
 S.deep = deep.map || {};
 
 // ---------- ตรวจ resource ที่รายงาน Power BI ใช้ (วันละครั้ง) ----------
+// ทุก 3 ชั่วโมง: จำนวนแถวบน Catalog ของ resource ที่ Power BI ใช้ + เวลาที่ข้อมูลเปลี่ยนล่าสุด (tc) ไว้เทียบกับเวลารีเฟรชของ Power BI
 let pbic = await readJSON('pbi_check.json', { updatedAt: 0, map: {} });
-if (FORCE || bkkDate(pbic.updatedAt || 0) !== TODAY) {
+if (FORCE || NOW - (pbic.updatedAt || 0) > 3 * 3600e3 - 300e3) {
   const items = [];
   for (const P of Object.values(C.PBI || {})) for (const r of P.rows || []) for (const x of r.s || []) if (x.k === 'api' && x.r && x.h) items.push([x.h, x.r]);
   const uniq = [...new Map(items.map(i => [i[1], i])).values()];
@@ -200,9 +201,44 @@ if (FORCE || bkkDate(pbic.updatedAt || 0) !== TODAY) {
     try { const a = await get('https://' + h + '/api/3/action/datastore_search?resource_id=' + rid + '&limit=0', 1); return { t: a.total ?? null }; }
     catch (e) { return { e: /404|not found|API error/i.test(e.message) ? 'gone' : 'err' }; }
   });
-  const map = {}; uniq.forEach(([, rid], i) => { if (out[i]) map[rid] = out[i]; });
+  const map = {}; uniq.forEach(([, rid], i) => { if (!out[i]) return; const o = out[i], prev = (pbic.map || {})[rid] || {};
+    if (o.t != null) o.tc = prev.t != null && prev.t !== o.t ? NOW : (prev.tc || 0); map[rid] = o; });
   pbic = { updatedAt: NOW, map };
   await writeJSON('pbi_check.json', pbic);
+}
+
+// ---------- Power BI: เวลารีเฟรชล่าสุดของรายงานแต่ละประเด็น (ทุกรอบ · อ่านจากหน้า Publish to web สาธารณะ ไม่ใช้ token) ----------
+{
+  const prev = await readJSON('pbi_refresh.json', { reports: {} });
+  const links = Object.assign({}, ...(C.ISSUES || []).map(I => ({ [I.g]: I.pbi })), (ADM.pbiLinks && typeof ADM.pbiLinks === 'object') ? ADM.pbiLinks : {});
+  const keyOf = u => { try { const r = new URL(u).searchParams.get('r'); const j = JSON.parse(Buffer.from(decodeURIComponent(r), 'base64').toString('utf8')); return /^[0-9a-f-]{36}$/i.test(j.k) ? j.k : null; } catch { return null; } };
+  const issues = {}; for (const [g, u] of Object.entries(links)) { const k = u && keyOf(u); if (k) issues[g] = k; }
+  const HOSTS = ['https://wabi-south-east-asia-d-primary-api.analysis.windows.net', 'https://wabi-south-east-asia-d-primary-redirect.analysis.windows.net', 'https://api.powerbi.com'];
+  const reports = {};
+  for (const k of [...new Set(Object.values(issues))]) {
+    const old = (prev.reports || {})[k] || {};
+    let got = null, err = '';
+    for (const h of HOSTS) {
+      try {
+        const r = await fetch(h + '/public/reports/' + k + '/modelsAndExploration?preferReadOnlySession=true', { headers: { 'X-PowerBI-ResourceKey': k, Accept: 'application/json', Origin: 'https://app.powerbi.com', Referer: 'https://app.powerbi.com/', 'User-Agent': 'Mozilla/5.0 (NBL-Data-Health-Monitor)' }, signal: AbortSignal.timeout(30000) });
+        if (!r.ok) { err = 'HTTP ' + r.status; continue; }
+        got = await r.json(); break;
+      } catch (e) { err = e.message; }
+    }
+    const m = got && got.models && got.models[0];
+    if (!m) { reports[k] = Object.assign({}, old, { ok: false, err: err || 'no model', checkedAt: NOW }); log('pbi refresh', k.slice(0, 8), 'fail', err); continue; }
+    const pt = s => { const t = Date.parse(String(s || '').replace(/(\.\d{3})\d*/, '$1') + (/[zZ]|[+-]\d\d:?\d\d$/.test(s || '') ? '' : 'Z')); return isFinite(t) ? t : 0; };
+    const last = pt(m.LastRefreshTime) || (/Date\((\d+)\)/.exec(m.lastRefreshTime || '') || [])[1] * 1 || 0;
+    const rep = (got.exploration && got.exploration.report) || {};
+    const hist = [...new Set([last, ...(old.hist || [])].filter(Boolean))].sort((a, b) => b - a).slice(0, 20);
+    reports[k] = { ok: true, model: m.displayName || '', last, published: pt(rep.lastUpdatedTime), status: m.lastRefreshStatus ?? null,
+      pages: ((got.exploration && got.exploration.sections) || []).length, hist, checkedAt: NOW };
+    log('pbi refresh', k.slice(0, 8), m.displayName, new Date(last).toISOString());
+  }
+  // บันทึกเฉพาะเมื่อมีการเปลี่ยนแปลงจริง (ไม่ให้ commit ทุกชั่วโมงเพราะเวลาตรวจ)
+  const strip = o => JSON.stringify({ i: o.issues, r: Object.fromEntries(Object.entries(o.reports || {}).map(([k, v]) => [k, { ...v, checkedAt: 0 }])) });
+  const next = { updatedAt: NOW, issues, reports };
+  if (strip(next) !== strip(prev) || NOW - (prev.updatedAt || 0) > 6 * 3600e3) await writeJSON('pbi_refresh.json', next);
 }
 
 // ---------- daily history of compliance ----------
