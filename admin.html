@@ -262,6 +262,18 @@ body{background:radial-gradient(900px 600px at 85% -10%,light-dark(rgba(122,92,2
 .vh{display:grid;gap:6px;margin-top:8px}
 .mdl{position:fixed;inset:0;z-index:60;background:rgba(2,10,16,.6);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
 .mdl .cd{width:min(560px,100%);max-height:80vh;overflow:auto}.mdl ul{margin:8px 0 12px;padding-left:20px}.mdl li{margin:3px 0}
+
+/* ===== ผู้เข้าชม ===== */
+.vksub{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}
+.vsbars .vr i{font-style:normal;display:block}
+.vsbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.vsbar .sp1{flex:1}
+.vstw{max-height:420px}
+.vsbars{display:grid;gap:9px}.vsbars .vr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}.vsbars .vr b{font:600 14px Kanit;font-variant-numeric:tabular-nums}.vsbars .vr i{grid-column:1/-1;height:8px;border-radius:9px;background:var(--bg2);overflow:hidden}.vsbars .vr i s{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#14b8a6,#0ea5e9)}
+.vsbars.v .vr i s{background:linear-gradient(90deg,#8b5cf6,#e2477a)}
+.vsch svg{width:100%;height:220px;display:block}.vsch .ax{font:11px Sarabun;fill:var(--ink2)}
+.vslg{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin-top:6px}.vslg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.vsg{margin-top:12px;border:1px dashed var(--line);border-radius:14px;padding:10px 14px}.vsg summary{cursor:pointer;font:500 15px Kanit}.vsg ol{margin:10px 0;padding-left:20px;line-height:1.75;font-size:14.5px}
+.tag2{display:inline-block;padding:1px 8px;border-radius:99px;font:500 12px Kanit;border:1px solid var(--line)}.tag2.in{color:#0d9488;border-color:#99f6e4}.tag2.out{color:#7c3aed;border-color:#ddd6fe}.tag2.n{color:#b45309;border-color:#fde68a}
 </style>
 </head>
 <body>
@@ -288,6 +300,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,light-dark(rgba(122,92,2
   <button class="nv" data-v="og"><span>🏛</span>หน่วยงาน<em id="nOg" hidden></em></button>
   <button class="nv" data-v="rp"><span>📄</span>รายงานแนบหนังสือ</button>
   <button class="nv" data-v="rm"><span>🔔</span>ศูนย์แจ้งเตือน<em id="nRm" hidden></em></button>
+  <button class="nv" data-v="vs"><span>👥</span>ผู้เข้าชม<em id="nVs" hidden></em></button>
   <button class="nv" data-v="an"><span>📣</span>ประกาศ</button>
   <button class="nv" data-v="fl"><span>⇄</span>การไหลข้อมูล</button>
   <button class="nv" data-v="ct"><span>☎</span>ข้อมูลติดต่อ</button>
@@ -313,6 +326,51 @@ body{background:radial-gradient(900px 600px at 85% -10%,light-dark(rgba(122,92,2
    <div class="g g2" style="margin-top:16px">
     <div class="cd"><h3>⚠ หน่วยงานที่ต้องเร่ง <small>เรียงตามความเสี่ยง</small></h3><div id="ovRisk"></div></div>
     <div class="cd"><h3>🕘 อัปเดตล่าสุดจากหน่วยงาน <small>events.json</small></h3><div id="ovEv"></div></div>
+   </div>
+  </section>
+
+
+  <!-- VISITORS -->
+  <section class="vw" id="v-vs">
+   <div class="vsbar">
+    <div class="seg" id="vsP"><button data-d="7" type="button">7 วัน</button><button data-d="30" class="on" type="button">30 วัน</button><button data-d="fy" type="button">ปีงบนี้</button><button data-d="all" type="button">ทั้งหมด</button></div>
+    <div class="seg" id="vsS"><button data-s="all" class="on" type="button">ทุกพื้นที่</button><button data-s="in" type="button">ในจังหวัด</button><button data-s="out" type="button">ต่างจังหวัด</button></div>
+    <span class="sp1"></span><span class="chip" id="vsAt">ยังไม่โหลด</span>
+    <button class="b" id="vsR" type="button">↻ โหลดใหม่</button><button class="b" id="vsCsv" type="button">⬇ CSV</button><a class="b" id="vsSh" target="_blank" rel="noopener" hidden>📗 Google Sheet</a>
+   </div>
+   <div id="vsMsg"></div>
+   <div id="vsBody">
+    <div class="g g4" id="vsK"></div>
+    <div class="cd" style="margin-top:16px"><h3>📈 จำนวนการเข้าชม <small id="vsTr"></small></h3><div id="vsCh"></div><div class="vslg"><span><i style="background:#14b8a6"></i>ในจังหวัด</span><span><i style="background:#8b5cf6"></i>ต่างจังหวัด / ส่วนกลาง</span></div></div>
+    <div class="g g2" style="margin-top:16px">
+     <div class="cd"><h3>🏠 หน่วยงานในจังหวัด <small>เรียงตามจำนวนครั้ง</small></h3><div class="tw vstw"><table class="tb" id="vsIn"></table></div></div>
+     <div class="cd"><h3>🗺 ต่างจังหวัด / ส่วนกลาง <small>เรียงตามจำนวนครั้ง</small></h3><div class="tw vstw"><table class="tb" id="vsOut"></table></div></div>
+    </div>
+    <div class="g g3" style="margin-top:16px">
+     <div class="cd"><h3>🏷 ประเภทหน่วยงาน</h3><div id="vsTy"></div></div>
+     <div class="cd"><h3>🎯 วัตถุประสงค์</h3><div id="vsPu"></div></div>
+     <div class="cd"><h3>📱 อุปกรณ์ · หน้าที่เข้า</h3><div id="vsDv"></div></div>
+    </div>
+    <div class="cd" style="margin-top:16px"><h3>🕘 ผู้เข้าชมล่าสุด <small>50 รายการล่าสุดในช่วงที่เลือก</small></h3><div class="tw vstw"><table class="tb" id="vsLast"></table></div></div>
+   </div>
+   <div class="cd" id="vsSet" style="margin-top:16px"><h3>⚙ ตั้งค่าแบบฟอร์มผู้เข้าชม <small id="vSt"></small></h3>
+    <div class="fld"><label style="display:flex;gap:8px;align-items:center;font:500 14.5px Kanit;color:var(--ink)"><input type="checkbox" id="vOn" style="width:auto;min-height:0"> ให้ผู้เข้าชมกรอกหน่วยงานก่อนเข้าแดชบอร์ด</label><span class="hint">ปิดแล้วแบบฟอร์มจะไม่แสดง แต่เครื่องที่เคยกรอกยังบันทึกการเข้าชมต่อ</span></div>
+    <div class="row"><div class="fld" style="flex:1;min-width:260px"><label>URL เว็บแอป Apps Script (ลงท้ายด้วย /exec)</label><input id="vUrl" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false"></div>
+     <div class="fld" style="width:200px"><label>จำในเครื่องผู้เข้าชม</label><select id="vDays"><option value="30">30 วัน</option><option value="90">90 วัน</option><option value="180">180 วัน</option><option value="365">1 ปี</option></select></div></div>
+    <div class="row"><div class="fld" style="flex:1;min-width:260px"><label>รหัสอ่านข้อมูล (ADMIN_KEY จาก Apps Script)</label><input id="vKey" type="password" autocomplete="off" placeholder="วางรหัสที่ได้จากขั้นตอน setup"><span class="hint">เข้ารหัสด้วยรหัสผ่านผู้ดูแลแล้วเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ถูกส่งขึ้น repo</span></div></div>
+    <div class="row"><button class="b p" id="vSave" type="button">💾 บันทึกรหัส & โหลดข้อมูล</button><button class="b" id="vTest" type="button">🔌 ทดสอบการเชื่อมต่อ</button><button class="b r" id="vDel" type="button">ลบรหัสจากเครื่องนี้</button></div>
+    <p class="hint" style="font-size:13px;color:var(--ink2);margin-top:6px">เปลี่ยน URL / เปิด-ปิด / จำนวนวัน แล้วกด <b>⬆ เผยแพร่</b> ด้านบนเพื่อให้มีผลกับทุกเครื่อง</p>
+    <details class="vsg" id="vsGuide"><summary>📘 วิธีติดตั้งครั้งแรก (ประมาณ 5 นาที)</summary>
+     <ol>
+      <li>เปิด <a href="https://sheets.new" target="_blank" rel="noopener">Google Sheet ใหม่</a> ตั้งชื่อ เช่น “ผู้เข้าชม GD Catalog Monitor”</li>
+      <li>เมนู <b>ส่วนขยาย → Apps Script</b> ลบโค้ดเดิม แล้ววางโค้ดจากปุ่มด้านล่าง → กด 💾 บันทึก</li>
+      <li>เลือกฟังก์ชัน <b>setup</b> → กด <b>▶ เรียกใช้</b> → อนุญาตสิทธิ์ → คัดลอก <b>รหัสอ่านข้อมูล</b> จากบันทึกการดำเนินการ</li>
+      <li><b>การทำให้ใช้งานได้ → การทำให้ใช้งานได้รายการใหม่ → เว็บแอป</b> · ดำเนินการในฐานะ: <b>ฉัน</b> · ผู้ที่มีสิทธิ์เข้าถึง: <b>ทุกคน</b> → คัดลอก URL</li>
+      <li>วาง URL และรหัสในช่องด้านบน → กด <b>บันทึกรหัส</b> → กด <b>⬆ เผยแพร่</b></li>
+     </ol>
+     <div class="row"><button class="b p" id="vCopy" type="button">📋 คัดลอกโค้ด Apps Script</button><button class="b" id="vDlGs" type="button">⬇ ดาวน์โหลดไฟล์ .gs</button></div>
+     <p class="hint" style="font-size:13px;color:var(--ink2)">ข้อมูลเก็บใน Google Sheet ของท่านเอง · ไม่เก็บชื่อบุคคล อีเมล เบอร์โทร หรือ IP · ถ้าสงสัยว่ารหัสรั่ว ให้เรียกฟังก์ชัน <b>resetKey</b> แล้วใส่รหัสใหม่</p>
+    </details>
    </div>
   </section>
 
@@ -457,7 +515,7 @@ const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok||'�
 const FYC=()=>{const d=new Date(Date.now()+252e5);return d.getUTCFullYear()+543-(d.getUTCMonth()>=9?0:1)};
 const DEF={v:1,target:{year:FYC(),back:5,auto:true},view:{scope:'prov',src:'prov'},rounds:[],orgDue:{},notified:{},announce:{on:false,level:'info',text:'',until:''},
  contact:{unit:'สำนักงานสถิติจังหวัดหนองบัวลำภู',phone:'0 4231 6736',phone2:'0 4231 6737',email:'saraban_nblamphu@nso.mail.go.th',line:''},
- flow:{every:1,minute:7,pbi:'06:00',ds:'1–5 นาที'},exempt:{},log:[]};
+ flow:{every:1,minute:7,pbi:'06:00',ds:'1–5 นาที'},visitor:{on:true,url:'',days:180},exempt:{},log:[]};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k]}return a};
 
@@ -471,7 +529,7 @@ const unseal=async(pw,blob)=>{const o=JSON.parse(blob);const pt=await crypto.sub
 const eqC=(a,b)=>{if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
 
 /* ---------- state ---------- */
-let CF=clone(DEF),PUB='',PROV=null,HIST=[],META=null,EVT=[],PW='',TOK='',REPO=clone(REPO0),idleT=null,LVL='prov';
+let VKEY='',VS=null,VSF={d:'30',s:'all'}; let CF=clone(DEF),PUB='',PROV=null,HIST=[],META=null,EVT=[],PW='',TOK='',REPO=clone(REPO0),idleT=null,LVL='prov';
 try{REPO=merge(clone(REPO0),JSON.parse(LS.get('gdadm.repo')||'{}'))}catch(e){}
 const gj=f=>fetch('data/'+f+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error(f+' '+r.status)));
 const autoRounds=(R,cur)=>{R=(R||[]).filter(Boolean).slice();if(!cur||R.some(r=>+r.year===+cur))return R;const prev=R.filter(r=>r.due&&+r.year<cur).sort((a,b)=>b.year-a.year)[0];R.push({id:'auto'+cur,name:'ข้อมูลปี '+cur,year:+cur,open:(cur-543)+'-10-01',due:prev?(+prev.due.slice(0,4)+(cur-prev.year))+prev.due.slice(4):'',remind:(prev&&prev.remind)||[14,7,3,1],report:'',note:'สร้างอัตโนมัติเมื่อขึ้นปีงบประมาณใหม่',on:true,auto:true});return R};
@@ -490,16 +548,16 @@ $('#lkF').addEventListener('submit',async e=>{e.preventDefault();const st=lockSt
  $('#lkB').disabled=false;$('#lkB').textContent='🔓 เข้าสู่ระบบ';
  if(!ok){st.n++;if(st.n>=5){st.u=Date.now()+Math.min(60,5*2**(st.n-5))*6e4}LS.set(failK,JSON.stringify(st));if(!E.textContent)E.textContent='รหัสผ่านไม่ถูกต้อง'+(st.n>=3?' · เหลือ '+Math.max(0,5-st.n)+' ครั้งก่อนถูกพัก':'');$('#lkF').classList.remove('shake');void $('#lkF').offsetWidth;$('#lkF').classList.add('shake');$('#pw').select();return}
  LS.set(failK,'{"n":0,"u":0}');PW=pw;$('#pw').value='';E.textContent='';
- const tb=LS.get('gdadm.tok');if(tb){try{TOK=await unseal(PW,tb)}catch(x){TOK=''}}
+ const tb=LS.get('gdadm.tok');if(tb){try{TOK=await unseal(PW,tb)}catch(x){TOK=''}}  const vb=LS.get('gdadm.vkey');if(vb){try{VKEY=await unseal(PW,vb)}catch(x){VKEY=''}}
  $('#lock').hidden=true;$('#app').hidden=false;boot()});
-const lock=()=>{PW='';TOK='';$('#app').hidden=true;$('#lock').hidden=false;$('#pw').focus()};
+const lock=()=>{PW='';TOK='';VKEY='';VS=null;$('#app').hidden=true;$('#lock').hidden=false;$('#pw').focus()};
 $('#lkOut').addEventListener('click',lock);
 const idle=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(PW){lock();$('#lkE').textContent='ล็อกอัตโนมัติเพราะไม่ได้ใช้งาน'}},(+LS.get('gdadm.to')||30)*6e4)};
 ['click','keydown','mousemove','touchstart'].forEach(t=>addEventListener(t,()=>{if(PW)idle()},{passive:true}));
 $('#thB').addEventListener('click',()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';LS.set('gdadm.theme',r.dataset.theme)});
 
 /* ---------- nav ---------- */
-const TITLES={ov:'ภาพรวม',rd:'รอบและกำหนดส่ง',og:'หน่วยงาน',rp:'รายงานแนบหนังสือราชการ',rm:'ศูนย์แจ้งเตือน',an:'ประกาศ',fl:'การไหลข้อมูล',ct:'ข้อมูลติดต่อ',sc:'ความปลอดภัย & GitHub'};
+const TITLES={ov:'ภาพรวม',rd:'รอบและกำหนดส่ง',og:'หน่วยงาน',rp:'รายงานแนบหนังสือราชการ',rm:'ศูนย์แจ้งเตือน',an:'ประกาศ',fl:'การไหลข้อมูล',ct:'ข้อมูลติดต่อ',sc:'ความปลอดภัย & GitHub',vs:'ผู้เข้าชม'};
 const go=v=>{$$('.nv[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.vw').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$('#vT').textContent=TITLES[v];location.hash=v;R[v]&&R[v]();scrollTo(0,0)};
 $$('.nv[data-v]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
 
@@ -523,7 +581,7 @@ const stB=o=>o.st==='ok'?'<span class="st ok">ครบแล้ว</span>':o.st
 const pbar=p=>`<span class="pb"><i style="width:${Math.round(p*100)}%;background:${p>=.999?'var(--ok)':p>=.6?'#f59e0b':'var(--bad)'}"></i></span>${Math.round(p*100)}%`;
 
 /* ---------- dirty + publish ---------- */
-const LBL={target:'ปีเป้าหมาย',rounds:'รอบการส่งข้อมูล',orgDue:'กำหนดส่งรายหน่วยงาน',notified:'สถานะแจ้งเตือน',announce:'ประกาศ',contact:'ข้อมูลติดต่อ',flow:'การไหลข้อมูล',exempt:'ชุดข้อมูลที่ยกเว้น',auth:'รหัสผ่านผู้ดูแล',view:'ค่าเริ่มต้นการแสดงผล'};
+const LBL={target:'ปีเป้าหมาย',rounds:'รอบการส่งข้อมูล',orgDue:'กำหนดส่งรายหน่วยงาน',notified:'สถานะแจ้งเตือน',announce:'ประกาศ',contact:'ข้อมูลติดต่อ',flow:'การไหลข้อมูล',exempt:'ชุดข้อมูลที่ยกเว้น',auth:'รหัสผ่านผู้ดูแล',view:'ค่าเริ่มต้นการแสดงผล',visitor:'แบบฟอร์มผู้เข้าชม'};
 const diffs=()=>{const a=JSON.parse(PUB);return Object.keys(LBL).filter(k=>JSON.stringify(a[k]??null)!==JSON.stringify(CF[k]??null))};
 const dirty=()=>{const d=diffs();const c=$('#sChip');if(d.length){c.className='chip dr';c.textContent='ร่าง · '+d.length+' ส่วนยังไม่เผยแพร่'}else{c.className='chip ok';c.textContent='เผยแพร่แล้ว ✓'}$('#pubB').disabled=!d.length;LS.set('gdadm.draft',JSON.stringify(CF))};
 const b64=s=>{const u=enc.encode(s);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
@@ -658,6 +716,64 @@ const runs=async()=>{const el=$('#fRuns');if(!TOK){el.innerHTML='<div class="emp
 $('#fRef').addEventListener('click',runs);
 $('#fRun').addEventListener('click',async e=>{if(!TOK){toast('ตั้งค่า GitHub token ก่อน');go('sc');return}e.target.disabled=true;try{await gh(`${RP()}/actions/workflows/collect.yml/dispatches`,{method:'POST',body:JSON.stringify({ref:REPO.branch,inputs:{force:$('#fForce').checked?'1':'0'}})});toast('สั่งตรวจแล้ว ✓ ใช้เวลาประมาณ 2–10 นาที');setTimeout(runs,4000);setTimeout(runs,20000)}catch(x){toast('สั่งไม่สำเร็จ: '+x.message,5000)}e.target.disabled=false});
 
+
+/* ---------- ผู้เข้าชม ---------- */
+const GAS_CODE="/**\n * ระบบบันทึกผู้เข้าชม · ศูนย์ตรวจสถานะข้อมูล GD Catalog จังหวัดหนองบัวลำภู\n * © 2569 สำนักงานสถิติจังหวัดหนองบัวลำภู\n *\n * วิธีติดตั้ง (ครั้งเดียว)\n * 1) สร้าง Google Sheet ใหม่ → เมนู ส่วนขยาย → Apps Script\n * 2) ลบโค้ดเดิม วางโค้ดนี้ทั้งหมด → กดบันทึก\n * 3) เลือกฟังก์ชัน setup แล้วกด \"เรียกใช้\" → อนุญาตสิทธิ์\n *    ดู \"รหัสอ่านข้อมูล\" ในบันทึกการดำเนินการ (Execution log)\n * 4) การทำให้ใช้งานได้ → การทำให้ใช้งานได้รายการใหม่ → ประเภท \"เว็บแอป\"\n *    ดำเนินการในฐานะ: ฉัน · ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน → กดทำให้ใช้งานได้\n * 5) คัดลอก URL ที่ลงท้ายด้วย /exec ไปวางในหน้าผู้ดูแล → ผู้เข้าชม\n *\n * ข้อมูลที่เก็บ: ชื่อหน่วยงาน ประเภท จังหวัด วัตถุประสงค์ หน้าที่เข้า อุปกรณ์ และรหัสเครื่องแบบสุ่ม\n * ไม่เก็บชื่อบุคคล อีเมล เบอร์โทร หรือ IP\n */\n\nconst SHEET = 'visits';\nconst HEAD = ['เวลา', 'รหัสเครื่อง', 'ประเภทการบันทึก', 'ในหรือนอกจังหวัด', 'จังหวัด',\n  'ประเภทหน่วยงาน', 'ชื่อหน่วยงาน', 'วัตถุประสงค์', 'หน้า', 'อุปกรณ์'];\nconst KINDS = ['reg', 'visit'];\nconst PAGES = ['index', 'guide', 'convert'];\n\nfunction setup() {\n  sheet_();\n  const p = PropertiesService.getScriptProperties();\n  if (!p.getProperty('ADMIN_KEY')) {\n    p.setProperty('ADMIN_KEY', Utilities.getUuid().replace(/-/g, '').slice(0, 24));\n  }\n  Logger.log('รหัสอ่านข้อมูล (นำไปวางในหน้าผู้ดูแล): ' + p.getProperty('ADMIN_KEY'));\n}\n\n/** สร้างรหัสอ่านข้อมูลใหม่ (ใช้เมื่อสงสัยว่ารหัสรั่ว) */\nfunction resetKey() {\n  PropertiesService.getScriptProperties().deleteProperty('ADMIN_KEY');\n  setup();\n}\n\nfunction sheet_() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(SHEET);\n  if (!sh) sh = ss.insertSheet(SHEET);\n  if (sh.getLastRow() === 0) {\n    sh.appendRow(HEAD);\n    sh.setFrozenRows(1);\n    sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold');\n  }\n  return sh;\n}\n\nfunction json_(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\n/** ตัดความยาว และกันสูตรใน Sheet (ข้อความที่ขึ้นต้นด้วย = + - @) */\nfunction txt_(v, n) {\n  let s = String(v == null ? '' : v).replace(/[\\u0000-\\u001f]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, n || 120);\n  if (/^[=+\\-@]/.test(s)) s = \"'\" + s;\n  return s;\n}\n\nfunction clean_(r) {\n  if (!r || typeof r !== 'object') return null;\n  const vid = txt_(r.vid, 40);\n  const kind = KINDS.indexOf(r.kind) >= 0 ? r.kind : '';\n  const scope = r.scope === 'in' ? 'ในจังหวัด' : r.scope === 'out' ? 'ต่างจังหวัด' : '';\n  if (!/^[a-z0-9-]{8,40}$/i.test(vid) || !kind || !scope) return null;\n  const now = Date.now();\n  let ts = Number(r.ts) || now;\n  if (ts > now + 6e5 || ts < now - 14 * 864e5) ts = now; // เวลาจากเครื่องผิดปกติ → ใช้เวลาเซิร์ฟเวอร์\n  return [\n    new Date(ts), vid, kind, scope,\n    txt_(r.scope === 'in' ? 'หนองบัวลำภู' : r.prov, 40),\n    txt_(r.type, 60), txt_(r.org, 150), txt_(r.purpose, 80),\n    PAGES.indexOf(r.page) >= 0 ? r.page : 'index',\n    txt_(r.dev, 20)\n  ];\n}\n\nfunction doPost(e) {\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    const list = (Array.isArray(body.batch) ? body.batch : [body]).slice(0, 20);\n    const cache = CacheService.getScriptCache();\n    const rows = [];\n    list.forEach(function (r) {\n      const v = clean_(r);\n      if (!v) return;\n      // กันส่งซ้ำ: เครื่องเดียวกัน หน้าเดียวกัน บันทึก \"visit\" ได้ 1 ครั้งต่อ 30 นาที\n      if (v[2] === 'visit') {\n        const k = 'v_' + v[1] + '_' + v[8];\n        if (cache.get(k)) return;\n        cache.put(k, '1', 1800);\n      }\n      rows.push(v);\n    });\n    if (rows.length) {\n      const lock = LockService.getScriptLock();\n      lock.waitLock(8000);\n      try {\n        const sh = sheet_();\n        sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD.length).setValues(rows);\n      } finally {\n        lock.releaseLock();\n      }\n    }\n    return json_({ ok: true, n: rows.length });\n  } catch (err) {\n    return json_({ ok: false, err: String(err && err.message || err) });\n  }\n}\n\nfunction doGet(e) {\n  const q = (e && e.parameter) || {};\n  if (q.action === 'stats') {\n    const key = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');\n    if (!key || q.key !== key) return json_({ ok: false, err: 'key' });\n    const sh = sheet_();\n    const n = sh.getLastRow() - 1;\n    if (n <= 0) return json_({ ok: true, rows: [], total: 0 });\n    const take = Math.min(n, 50000);\n    const vals = sh.getRange(sh.getLastRow() - take + 1, 1, take, HEAD.length).getValues();\n    const since = Number(q.since) || 0;\n    const rows = [];\n    vals.forEach(function (v) {\n      const t = v[0] instanceof Date ? v[0].getTime() : Date.parse(v[0]) || 0;\n      if (t < since) return;\n      rows.push([t, v[1], v[2], v[3] === 'ในจังหวัด' ? 'in' : 'out', v[4], v[5], v[6], v[7], v[8], v[9]]);\n    });\n    return json_({ ok: true, rows: rows, total: n, sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl() });\n  }\n  return json_({ ok: true, ping: 'gdhm-visitor', v: 1 });\n}\n";
+const vCfg=()=>CF.visitor=CF.visitor||{on:true,url:'',days:180};
+const vsRows=()=>{if(!VS)return[];const now=Date.now();let since=0;if(VSF.d==='7')since=now-7*DAY;else if(VSF.d==='30')since=now-30*DAY;else if(VSF.d==='fy')since=startOf((FYC()-544)+'-10-01');return VS.rows.filter(r=>r[0]>=since&&(VSF.s==='all'||r[3]===VSF.s))};
+const vsMsg=(h,c)=>{$('#vsMsg').innerHTML=h?`<div class="msg ${c||''}">${h}</div>`:''};
+const vsBars=(m,cls)=>{const L=Object.entries(m).sort((x,y)=>y[1]-x[1]);const mx=L.length?L[0][1]:1;const T=L.reduce((s,x)=>s+x[1],0)||1;return L.length?`<div class="vsbars ${cls||''}">${L.map(([k,v])=>`<div class="vr"><span>${esc(k||'—')}</span><b>${v.toLocaleString()} <small style="font:400 12px Sarabun;color:var(--ink2)">${Math.round(v/T*100)}%</small></b><i><s style="width:${Math.max(3,v/mx*100)}%"></s></i></div>`).join('')}</div>`:'<div class="empty">ยังไม่มีข้อมูล</div>'};
+const cnt=(L,f)=>L.reduce((m,r)=>{const k=f(r);m[k]=(m[k]||0)+1;return m},{});
+const vsChart=L=>{const el=$('#vsCh');if(!L.length){el.innerHTML='<div class="empty">ยังไม่มีการเข้าชมในช่วงนี้</div>';$('#vsTr').textContent='';return}
+ const dk=t=>new Date(t+252e5).toISOString().slice(0,10);const t0=Math.min(...L.map(r=>r[0])),t1=Date.now();const days=Math.ceil((t1-t0)/DAY)+1;const mode=days>120?'m':days>45?'w':'d';
+ const key=t=>{const d=dk(t);if(mode==='d')return d;if(mode==='m')return d.slice(0,7);const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7));return x.toISOString().slice(0,10)};
+ const B=[];let c=new Date(dk(VSF.d==='all'||VSF.d==='fy'?t0:(VSF.d==='7'?t1-6*DAY:t1-29*DAY))+'T00:00:00Z').getTime();const seen=new Set();while(c<=t1+DAY){const k=key(c-252e5+1);if(!seen.has(k)){seen.add(k);B.push({k,i:0,o:0})}c+=DAY}
+ const ix={};B.forEach((b,i)=>ix[b.k]=i);L.forEach(r=>{const b=B[ix[key(r[0])]];if(b)b[r[3]==='in'?'i':'o']++});
+ const W=1000,H=220,pl=34,pb=26,pt=10,mx=Math.max(1,...B.map(b=>b.i+b.o));const st=Math.pow(10,Math.floor(Math.log10(mx)));const top=Math.ceil(mx/st)*st;const bw=(W-pl-6)/B.length;
+ const y=v=>H-pb-(v/top)*(H-pb-pt);const th=d=>{const x=new Date(d+(d.length===7?'-01':'')+'T12:00:00+07:00');return mode==='m'?x.toLocaleDateString('th-TH',{month:'short',year:'2-digit'}):x.toLocaleDateString('th-TH',{day:'numeric',month:'short'})};
+ const every=Math.ceil(B.length/12);
+ el.innerHTML=`<div class="vsch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${[0,.5,1].map(f=>`<line x1="${pl}" x2="${W}" y1="${y(top*f)}" y2="${y(top*f)}" stroke="currentColor" opacity=".12"/><text class="ax" x="${pl-6}" y="${y(top*f)+4}" text-anchor="end">${Math.round(top*f)}</text>`).join('')}${B.map((b,i)=>{const x=pl+i*bw+bw*.15,w=Math.max(1,bw*.7);return `<g><title>${th(b.k)} · ในจังหวัด ${b.i} · ต่างจังหวัด ${b.o}</title><rect x="${x}" y="${y(b.i)}" width="${w}" height="${H-pb-y(b.i)}" rx="2" fill="#14b8a6"/><rect x="${x}" y="${y(b.i+b.o)}" width="${w}" height="${y(b.i)-y(b.i+b.o)}" rx="2" fill="#8b5cf6"/>${i%every===0?`<text class="ax" x="${x+w/2}" y="${H-8}" text-anchor="middle">${th(b.k)}</text>`:''}</g>`}).join('')}</svg></div>`;
+ $('#vsTr').textContent=mode==='d'?'รายวัน':mode==='w'?'รายสัปดาห์':'รายเดือน'};
+const vsRender=()=>{
+ const ready=vCfg().url&&VKEY;$('#vsBody').hidden=!VS;
+ const set=$('#vsSet'),v=$('#v-vs');if(!VS)v.insertBefore(set,$('#vsMsg').nextSibling);else v.appendChild(set);
+ $('#vsSh').hidden=!(VS&&VS.sheet);if(VS&&VS.sheet)$('#vsSh').href=VS.sheet;
+ if(!VS)return;
+ const L=vsRows();const P=VS.rows.filter(r=>VSF.d==='all'||r[0]>=(L.length?0:0));
+ const okey=r=>r[3]+'|'+(r[3]==='out'?r[4]+'|':'')+r[6];const orgs=new Set(L.map(okey)),dev=new Set(L.map(r=>r[1]));const I=L.filter(r=>r[3]==='in'),O=L.filter(r=>r[3]==='out');const reg=L.filter(r=>r[2]==='reg').length;const pc=n=>L.length?Math.round(n/L.length*100):0;
+ $('#vsK').innerHTML=[['การเข้าชม',L.length.toLocaleString(),`ลงทะเบียนใหม่ ${reg.toLocaleString()} · กลับมาซ้ำ ${(L.length-reg).toLocaleString()}`,'👥','#0ea5e9'],['หน่วยงาน / ผู้เข้าชม',orgs.size.toLocaleString(),`จาก ${dev.size.toLocaleString()} เครื่อง`,'🏛','#14b8a6'],['ในจังหวัด',I.length.toLocaleString(),`${pc(I.length)}% · ${new Set(I.map(okey)).size} หน่วยงาน`,'🏠','#10b981'],['ต่างจังหวัด / ส่วนกลาง',O.length.toLocaleString(),`${pc(O.length)}% · ${new Set(O.map(r=>r[4])).size} จังหวัด`,'🗺','#8b5cf6']].map(([s,b,sub,i,g])=>`<div class="cd k" style="--g:${g};--c:${g}"><b data-cu="${esc(b)}">${b}</b><span>${s}</span><small class="vksub">${sub}</small><i>${i}</i></div>`).join('');
+ vsChart(L);
+ const grp=(A,kf)=>{const m={};A.forEach(r=>{const k=kf(r);const o=m[k]=m[k]||{r,n:0,v:new Set(),last:0};o.n++;o.v.add(r[1]);if(r[0]>o.last){o.last=r[0];o.r=r}});return Object.values(m).sort((a,b)=>b.n-a.n||b.last-a.last)};
+ const gi=grp(I,r=>r[6]);$('#vsIn').innerHTML=gi.length?`<thead><tr><th>หน่วยงาน</th><th>ประเภท</th><th style="text-align:right">ครั้ง</th><th style="text-align:right">เครื่อง</th><th>ล่าสุด</th></tr></thead><tbody>${gi.map(o=>`<tr><td class="org">${esc(o.r[6])}</td><td>${esc(o.r[5])}</td><td style="text-align:right"><b>${o.n}</b></td><td style="text-align:right">${o.v.size}</td><td style="white-space:nowrap">${thDT(o.last)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">ยังไม่มีข้อมูล</td></tr></tbody>';
+ const go2=grp(O,r=>r[4]+'|'+r[6]);$('#vsOut').innerHTML=go2.length?`<thead><tr><th>จังหวัด</th><th>หน่วยงาน</th><th style="text-align:right">ครั้ง</th><th>ล่าสุด</th></tr></thead><tbody>${go2.map(o=>`<tr><td style="white-space:nowrap">${esc(o.r[4])}</td><td class="org">${esc(o.r[6])}<small>${esc(o.r[5])}</small></td><td style="text-align:right"><b>${o.n}</b></td><td style="white-space:nowrap">${thDT(o.last)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">ยังไม่มีข้อมูล</td></tr></tbody>';
+ $('#vsTy').innerHTML=vsBars(cnt(L,r=>r[5]));$('#vsPu').innerHTML=vsBars(cnt(L,r=>/^อื่น ๆ/.test(r[7])?'อื่น ๆ':r[7]),'v');
+ const PG={index:'แดชบอร์ด',guide:'คู่มือหน่วยงาน',convert:'ตัวแปลงไฟล์'};$('#vsDv').innerHTML=vsBars(cnt(L,r=>r[9]))+'<div style="height:14px"></div>'+vsBars(cnt(L,r=>PG[r[8]]||r[8]),'v');
+ const R=L.slice().sort((a,b)=>b[0]-a[0]).slice(0,50);$('#vsLast').innerHTML=R.length?`<thead><tr><th>เวลา</th><th>พื้นที่</th><th>หน่วยงาน</th><th>วัตถุประสงค์</th><th>หน้า</th><th>อุปกรณ์</th></tr></thead><tbody>${R.map(r=>`<tr><td style="white-space:nowrap">${thDT(r[0])}</td><td><span class="tag2 ${r[3]}">${r[3]==='in'?'ในจังหวัด':esc(r[4])}</span>${r[2]==='reg'?' <span class="tag2 n">ใหม่</span>':''}</td><td class="org">${esc(r[6])}<small>${esc(r[5])}</small></td><td>${esc(r[7])}</td><td>${esc(PG[r[8]]||r[8])}</td><td>${esc(r[9])}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">ยังไม่มีข้อมูล</td></tr></tbody>';
+};
+const vsLoad=async(force)=>{const c=vCfg();
+ if(!c.url){vsMsg('ยังไม่ได้ตั้งค่า URL ของ Apps Script · ทำตาม <b>วิธีติดตั้งครั้งแรก</b> ด้านล่าง (ข้อมูลที่ผู้เข้าชมกรอกระหว่างนี้จะรอในเครื่องของเขา แล้วส่งเข้าระบบเองเมื่อตั้งค่าเสร็จ)','w');$('#vsGuide').open=true;vsRender();return}
+ if(!VKEY){vsMsg('ใส่ <b>รหัสอ่านข้อมูล</b> ด้านล่างเพื่อดูสถิติผู้เข้าชม','w');vsRender();return}
+ if(VS&&!force){vsRender();return}
+ $('#vsAt').textContent='กำลังโหลด…';
+ try{const r=await fetch(c.url+(c.url.includes('?')?'&':'?')+'action=stats&key='+encodeURIComponent(VKEY)+'&t='+Date.now());const j=await r.json();
+  if(!j.ok){VS=null;vsMsg(j.err==='key'?'รหัสอ่านข้อมูลไม่ถูกต้อง · ตรวจรหัสใน Apps Script (ฟังก์ชัน setup) แล้วใส่ใหม่':'Apps Script ตอบกลับผิดพลาด: '+esc(j.err||''),'b');$('#vsAt').textContent='โหลดไม่สำเร็จ';vsRender();return}
+  VS={rows:(j.rows||[]).map(r=>[+r[0],String(r[1]),r[2],r[3],String(r[4]||''),String(r[5]||''),String(r[6]||''),String(r[7]||''),String(r[8]||''),String(r[9]||'')]),total:j.total,sheet:j.sheet,at:Date.now()};
+  vsMsg('');$('#vsAt').textContent='อัปเดต '+thDT(VS.at)+' · ทั้งหมด '+(VS.total||0).toLocaleString()+' รายการ';
+  const n7=VS.rows.filter(r=>r[0]>Date.now()-DAY).length;const e=$('#nVs');e.hidden=!n7;e.textContent=n7;vsRender();
+ }catch(e){VS=null;vsMsg('เชื่อมต่อ Apps Script ไม่ได้ ('+esc(e.message)+') · ตรวจว่า Deploy เป็นเว็บแอป ผู้ที่มีสิทธิ์เข้าถึง “ทุกคน” และ URL ลงท้ายด้วย /exec','b');$('#vsAt').textContent='โหลดไม่สำเร็จ';vsRender()}};
+R.vs=()=>{const c=vCfg();$('#vOn').checked=c.on!==false;$('#vUrl').value=c.url||'';$('#vDays').value=String(c.days||180);$('#vKey').value='';$('#vSt').textContent=VKEY?'🔑 มีรหัสในเครื่องนี้':'';vsLoad(false)};
+$('#vOn').addEventListener('change',e=>{vCfg().on=e.target.checked;dirty()});
+$('#vUrl').addEventListener('change',e=>{const u=e.target.value.trim();if(u&&!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){toast('URL ต้องเป็นของ script.google.com และลงท้ายด้วย /exec',5000);e.target.value=vCfg().url||'';return}vCfg().url=u;VS=null;dirty();toast('บันทึกเป็นร่างแล้ว · กดเผยแพร่เพื่อให้มีผลกับผู้เข้าชม')});
+$('#vDays').addEventListener('change',e=>{vCfg().days=+e.target.value;dirty()});
+$('#vSave').addEventListener('click',async()=>{const k=$('#vKey').value.trim();if(k){VKEY=k;LS.set('gdadm.vkey',await seal(PW,VKEY));$('#vKey').value='';toast('บันทึกรหัสแล้ว (เข้ารหัสในเครื่องนี้)')}VS=null;R.vs()});
+$('#vDel').addEventListener('click',()=>{LS.del('gdadm.vkey');VKEY='';VS=null;toast('ลบรหัสจากเครื่องนี้แล้ว');R.vs()});
+$('#vTest').addEventListener('click',async()=>{const u=$('#vUrl').value.trim()||vCfg().url;if(!u){toast('ใส่ URL ก่อน');return}$('#vSt').textContent='กำลังทดสอบ…';try{const j=await (await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now())).json();$('#vSt').textContent=j.ping==='gdhm-visitor'?'✅ เชื่อมต่อ Apps Script ได้':'⚠ ตอบกลับแต่ไม่ใช่สคริปต์ของระบบนี้'}catch(e){$('#vSt').textContent='❌ เชื่อมต่อไม่ได้'}});
+$('#vCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(GAS_CODE);toast('คัดลอกโค้ดแล้ว · วางใน Apps Script ได้เลย')}catch(e){const t=document.createElement('textarea');t.value=GAS_CODE;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('คัดลอกโค้ดแล้ว')}});
+$('#vDlGs').addEventListener('click',()=>{const b=new Blob([GAS_CODE],{type:'text/plain'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='visitor-apps-script.gs';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2e3)});
+$('#vsP').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;VSF.d=b.dataset.d;$$('#vsP button').forEach(x=>x.classList.toggle('on',x===b));vsRender()});
+$('#vsS').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;VSF.s=b.dataset.s;$$('#vsS button').forEach(x=>x.classList.toggle('on',x===b));vsRender()});
+$('#vsR').addEventListener('click',()=>vsLoad(true));
+$('#vsCsv').addEventListener('click',()=>{const L=vsRows();if(!L.length){toast('ไม่มีข้อมูลในช่วงนี้');return}const H=['เวลา','รหัสเครื่อง','ประเภทการบันทึก','พื้นที่','จังหวัด','ประเภทหน่วยงาน','ชื่อหน่วยงาน','วัตถุประสงค์','หน้า','อุปกรณ์'];const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const t=[H,...L.map(r=>[new Date(r[0]+252e5).toISOString().slice(0,16).replace('T',' '),r[1],r[2]==='reg'?'ลงทะเบียนใหม่':'กลับมาซ้ำ',r[3]==='in'?'ในจังหวัด':'ต่างจังหวัด',r[4],r[5],r[6],r[7],r[8],r[9]])].map(x=>x.map(q).join(',')).join('\r\n');const b=new Blob(['﻿'+t],{type:'text/csv;charset=utf-8'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='ผู้เข้าชม_'+new Date(Date.now()+252e5).toISOString().slice(0,10)+'.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2e3)});
 R.ct=()=>{const c=CF.contact;$('#cU').value=c.unit||'';$('#cP').value=c.phone||'';$('#cP2').value=c.phone2||'';$('#cE').value=c.email||'';$('#cL').value=c.line||''};
 [['#cU','unit'],['#cP','phone'],['#cP2','phone2'],['#cE','email'],['#cL','line']].forEach(([s,k])=>$(s).addEventListener('input',e=>{CF.contact[k]=e.target.value.trim();dirty()}));
 
@@ -668,7 +784,7 @@ $('#gSave').addEventListener('click',async()=>{REPO={owner:$('#gO').value.trim()
  try{const j=await gh(RP());if(!j.permissions||!j.permissions.push)throw new Error('token ไม่มีสิทธิ์เขียน repo นี้');LS.set('gdadm.tok',await seal(PW,TOK));$('#gT').value='';gSt('ok');toast('เชื่อมต่อ GitHub แล้ว ✓ token เข้ารหัสเก็บในเครื่องนี้')}catch(e){gSt('x');toast('ไม่สำเร็จ: '+e.message,6000)}});
 $('#gDel').addEventListener('click',()=>{LS.del('gdadm.tok');TOK='';gSt('');toast('ลบ token จากเครื่องนี้แล้ว')});
 $('#pSet').addEventListener('click',async()=>{const a=$('#p1').value,b=$('#p2').value;if(a.length<8){toast('รหัสผ่านต้องยาวอย่างน้อย 8 ตัว');return}if(a!==b){toast('รหัสผ่านยืนยันไม่ตรงกัน');return}
- const salt=rnd(16),it=310000;CF.auth={alg:'PBKDF2-SHA256',iter:it,salt,hash:await pbk(a,salt,it)};if(TOK)LS.set('gdadm.tok',await seal(a,TOK));PW=a;$('#p1').value=$('#p2').value='';dirty();toast('ตั้งรหัสผ่านใหม่แล้ว · กดเผยแพร่เพื่อให้มีผล',4500)});
+ const salt=rnd(16),it=310000;CF.auth={alg:'PBKDF2-SHA256',iter:it,salt,hash:await pbk(a,salt,it)};if(TOK)LS.set('gdadm.tok',await seal(a,TOK));if(VKEY)LS.set('gdadm.vkey',await seal(a,VKEY));PW=a;$('#p1').value=$('#p2').value='';dirty();toast('ตั้งรหัสผ่านใหม่แล้ว · กดเผยแพร่เพื่อให้มีผล',4500)});
 $('#sTo').addEventListener('change',e=>{LS.set('gdadm.to',e.target.value);idle()});
 $('#xDl').addEventListener('click',()=>dl('config.json',JSON.stringify(CF,null,1)+'\n'));
 $('#xUp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);CF=merge(clone(DEF),j);dirty();toast('นำเข้าแล้ว · ตรวจแล้วกดเผยแพร่');go('ov')}).catch(()=>toast('ไฟล์ไม่ถูกต้อง'))});
@@ -877,6 +993,7 @@ const wordDoc=()=>{const out=$('#rpOut');if(!out.querySelector('.rpg'))return to
  html{-webkit-text-size-adjust:100%}*{-webkit-tap-highlight-color:transparent}
 }
 @media (hover:none){[class]:hover{transform:none}}
+
 </style></head><body><div class="WordSection1">${pages.join('<br clear=all style="page-break-before:always">')}</div></body></html>`;
  dl('รายงานแนบหนังสือ_'+new Date().toISOString().slice(0,10)+'.doc','\ufeff'+html,'application/msword')};
 {const pr=$('#rpPr');if(pr){pr.insertAdjacentHTML('afterend',' <button class="b" id="rpWd" type="button" disabled>📝 ดาวน์โหลด Word</button>');$('#rpWd').addEventListener('click',wordDoc);
