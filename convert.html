@@ -152,6 +152,17 @@ table.g thead th input:focus{outline:2px solid var(--mint);border-style:solid}
 .cvp.float.mini .cvp-scr{display:none}.cvp.float.mini .cvp-c{border-radius:12px}
 @media(max-width:760px){.cvp{padding:12px}.cvp-h{grid-template-columns:minmax(0,1fr)}.cvp-ch{justify-content:flex-start}.cvp-t,.cvp-now{display:none}.cvp-big{width:64px;height:64px;font-size:24px}.cvp.float{right:8px;bottom:8px}.cvp-sp{display:none}.cvp-ch li{font-size:12.5px;padding:3px 10px 3px 3px}}
 .cvp-mn{display:none!important}.cvp.float .cvp-mn{display:inline-block!important}
+
+/* ===== แท็บเล็ต / iPad ===== */
+@media (max-width:1100px){.cvp-h{grid-template-columns:minmax(0,1fr)}.cvp-ch{justify-content:flex-start;max-width:none}}
+@media (min-width:641px) and (max-width:1100px){.hgrid{grid-template-columns:minmax(0,1fr)}.morph{display:none}.ctl{grid-template-columns:repeat(2,minmax(0,1fr))}.res{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media (pointer:coarse){.btn,.num button,.cvp-c button{min-height:42px}.num button{width:44px}.opt{padding:12px 14px}.drop{min-height:210px}table.g thead th input{font-size:16px!important}}
+
+@media (pointer:coarse){
+ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}
+ html{-webkit-text-size-adjust:100%}*{-webkit-tap-highlight-color:transparent}
+}
+@media (hover:none){[class]:hover{transform:none}}
 </style>
 </head>
 <body>

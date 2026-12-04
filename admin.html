@@ -870,7 +870,13 @@ const wordDoc=()=>{const out=$('#rpOut');if(!out.querySelector('.rpg'))return to
  table.rpt{border-collapse:collapse;width:100%}table.rpt th,table.rpt td{border:1px solid #9fb3ba;padding:2pt 4pt;font-size:14pt;vertical-align:top}table.rpt th{background:#e6eff2}
  .c{text-align:center}.n{text-align:right}.y{color:#0b7a50}.x{color:#b42318}.q{color:#8a5a00}.rpok{color:#0b7a50}.rpno{color:#b42318}`;
  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>รายงาน</title>
- <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>${css}</style></head><body><div class="WordSection1">${pages.join('<br clear=all style="page-break-before:always">')}</div></body></html>`;
+ <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>${css}
+@media (pointer:coarse){
+ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}
+ html{-webkit-text-size-adjust:100%}*{-webkit-tap-highlight-color:transparent}
+}
+@media (hover:none){[class]:hover{transform:none}}
+</style></head><body><div class="WordSection1">${pages.join('<br clear=all style="page-break-before:always">')}</div></body></html>`;
  dl('รายงานแนบหนังสือ_'+new Date().toISOString().slice(0,10)+'.doc','\ufeff'+html,'application/msword')};
 {const pr=$('#rpPr');if(pr){pr.insertAdjacentHTML('afterend',' <button class="b" id="rpWd" type="button" disabled>📝 ดาวน์โหลด Word</button>');$('#rpWd').addEventListener('click',wordDoc);
  new MutationObserver(()=>{$('#rpWd').disabled=pr.disabled}).observe(pr,{attributes:true,attributeFilter:['disabled']})}}

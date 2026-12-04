@@ -918,6 +918,31 @@ body::after{opacity:.25}
 .rstrip a{color:#fff;background:rgba(0,0,0,.2);padding:3px 12px;border-radius:99px;text-decoration:none}
 .rstrip.x{background:linear-gradient(90deg,#c62f45,#e2477a)}
 .adml{opacity:.65;font-size:12px}.adml:hover{opacity:1}
+
+/* ======================= แท็บเล็ต / iPad และจอสัมผัส ======================= */
+.ib{flex:none}.brand{min-width:0}.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid2>*,.grid3>*{min-width:0}.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+/* เมนูหน้า: แท็บเล็ตแสดงครบ 6 ปุ่มในแถวเดียว ไม่ต้องเลื่อน */
+@media (min-width:641px) and (max-width:1100px){
+ .pnav .wrap{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;overflow:visible!important;gap:6px!important}
+ .pnav button{flex-direction:column;justify-content:center;text-align:center;gap:4px!important;padding:7px 4px!important;min-width:0}
+ .pnav .pn-t{min-width:0;width:100%}.pnav .pn-t b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pnav .pn-t b em,.pnav .pn-t small{display:none}
+ .top .wrap{gap:10px}.logos img{height:40px}.logos .chip{display:none}
+ .page[data-pg="table"] .ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .page[data-pg="table"] .ctrl>:not(select):not(.btn){grid-column:1/-1}
+ .page[data-pg="table"] .ctrl select,.page[data-pg="table"] .ctrl .btn{width:100%;min-width:0}
+}
+@media (min-width:641px) and (max-width:900px){.brand h1 b{display:none}.live #liveTx{display:none}}
+/* จอสัมผัส (iPad, แท็บเล็ต): ปุ่มกดง่าย ไม่ซูมเองตอนพิมพ์ ไม่ค้างสถานะ hover */
+@media (pointer:coarse){
+ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
+ .pill,.btn,select,.pnav button{min-height:40px}.ib{width:42px;height:42px}
+ html{-webkit-text-size-adjust:100%}*{-webkit-tap-highlight-color:transparent}
+ .pnav .wrap,.tbl-w,.tw{-webkit-overflow-scrolling:touch}
+}
+@media (hover:none){[class]:hover{transform:none}}
 </style>
 </head>
 <body>
