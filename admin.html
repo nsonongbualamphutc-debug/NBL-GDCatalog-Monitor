@@ -319,7 +319,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,light-dark(rgba(122,92,2
   <!-- ROUNDS -->
   <section class="vw" id="v-rd">
    <div class="cd" style="margin-bottom:16px"><h3>🎯 ปีเป้าหมายของเกณฑ์</h3>
-    <div class="row"><div class="fld" style="width:100%"><label style="display:flex;gap:8px;align-items:center;font:500 14.5px Kanit;color:var(--ink)"><input type="checkbox" id="tAuto" style="width:auto;min-height:0"> ตามปีงบประมาณอัตโนมัติ <span id="tFy" style="font:400 13.5px Sarabun;color:var(--ink2)"></span></label></div><div class="fld" style="width:180px"><label>ปีของข้อมูลที่ต้องมี (พ.ศ.)</label><input type="number" id="tY" min="2560" max="2600"></div><div class="fld" style="width:180px"><label>ย้อนหลัง (ปี)</label><input type="number" id="tB" min="1" max="10"></div>
+    <div class="row"><div class="fld" style="width:100%"><label style="display:flex;gap:8px;align-items:center;font:500 14.5px Kanit;color:var(--ink)"><input type="checkbox" id="tAuto" style="width:auto;min-height:0"> ตามปีงบประมาณอัตโนมัติ <span id="tFy" style="font:400 13.5px Sarabun;color:var(--ink2)"></span></label></div><div class="fld" style="width:180px"><label>ปีของข้อมูลที่ต้องมี (พ.ศ.)</label><input type="number" id="tY" min="2560" max="2600"></div><div class="fld" style="width:100%;margin-top:6px"><label style="font:500 14.5px Kanit;color:var(--ink)">ค่าเริ่มต้นที่ทุกเครื่องเห็นเหมือนกัน (คอม · iPad · มือถือ)</label><div class="row" style="gap:10px;flex-wrap:wrap"><select id="vScope" style="flex:1;min-width:220px"><option value="prov">ขอบเขต: เฉพาะหน่วยงานจังหวัด</option><option value="all">ขอบเขต: ทุกหน่วยงาน (รวมระดับกรม)</option></select><select id="vSrc" style="flex:1;min-width:220px"><option value="prov">แหล่งข้อมูล: ระบบบัญชีข้อมูลจังหวัด</option><option value="nat">แหล่งข้อมูล: GD Catalog ส่วนกลาง</option></select></div><small style="color:var(--ink2)">ผู้ชมสลับดูชั่วคราวได้ แต่เปิดใหม่ทุกครั้งจะกลับมาที่ค่านี้ ตัวเลขจึงตรงกันทุกเครื่อง</small></div><div class="fld" style="width:180px"><label>ย้อนหลัง (ปี)</label><input type="number" id="tB" min="1" max="10"></div>
     <p class="hint" style="flex:1;min-width:260px;color:var(--ink2);font-size:13.5px">ใช้ในคู่มือ ตัวช่วยกรอกปีใหม่ และระบบตรวจอัตโนมัติ (collector) · เกณฑ์ = มีข้อมูลปี <b id="tRange"></b></p></div></div>
    <div class="row" style="margin-bottom:12px"><h3 style="flex:1">รอบการส่งข้อมูล</h3><button class="b p" id="rAdd" type="button">＋ เพิ่มรอบ</button></div>
    <div id="rList"></div>
@@ -455,7 +455,7 @@ const thDT=t=>new Date(t).toLocaleString('th-TH',{day:'numeric',month:'short',ho
 const todayISO=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok||'คัดลอกแล้ว ✓')}catch(e){prompt('คัดลอกข้อความนี้',t)}};
 const FYC=()=>{const d=new Date(Date.now()+252e5);return d.getUTCFullYear()+543-(d.getUTCMonth()>=9?0:1)};
-const DEF={v:1,target:{year:FYC(),back:5,auto:true},rounds:[],orgDue:{},notified:{},announce:{on:false,level:'info',text:'',until:''},
+const DEF={v:1,target:{year:FYC(),back:5,auto:true},view:{scope:'prov',src:'prov'},rounds:[],orgDue:{},notified:{},announce:{on:false,level:'info',text:'',until:''},
  contact:{unit:'สำนักงานสถิติจังหวัดหนองบัวลำภู',phone:'0 4231 6736',phone2:'0 4231 6737',email:'saraban_nblamphu@nso.mail.go.th',line:''},
  flow:{every:1,minute:7,pbi:'06:00',ds:'1–5 นาที'},exempt:{},log:[]};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -523,7 +523,7 @@ const stB=o=>o.st==='ok'?'<span class="st ok">ครบแล้ว</span>':o.st
 const pbar=p=>`<span class="pb"><i style="width:${Math.round(p*100)}%;background:${p>=.999?'var(--ok)':p>=.6?'#f59e0b':'var(--bad)'}"></i></span>${Math.round(p*100)}%`;
 
 /* ---------- dirty + publish ---------- */
-const LBL={target:'ปีเป้าหมาย',rounds:'รอบการส่งข้อมูล',orgDue:'กำหนดส่งรายหน่วยงาน',notified:'สถานะแจ้งเตือน',announce:'ประกาศ',contact:'ข้อมูลติดต่อ',flow:'การไหลข้อมูล',exempt:'ชุดข้อมูลที่ยกเว้น',auth:'รหัสผ่านผู้ดูแล'};
+const LBL={target:'ปีเป้าหมาย',rounds:'รอบการส่งข้อมูล',orgDue:'กำหนดส่งรายหน่วยงาน',notified:'สถานะแจ้งเตือน',announce:'ประกาศ',contact:'ข้อมูลติดต่อ',flow:'การไหลข้อมูล',exempt:'ชุดข้อมูลที่ยกเว้น',auth:'รหัสผ่านผู้ดูแล',view:'ค่าเริ่มต้นการแสดงผล'};
 const diffs=()=>{const a=JSON.parse(PUB);return Object.keys(LBL).filter(k=>JSON.stringify(a[k]??null)!==JSON.stringify(CF[k]??null))};
 const dirty=()=>{const d=diffs();const c=$('#sChip');if(d.length){c.className='chip dr';c.textContent='ร่าง · '+d.length+' ส่วนยังไม่เผยแพร่'}else{c.className='chip ok';c.textContent='เผยแพร่แล้ว ✓'}$('#pubB').disabled=!d.length;LS.set('gdadm.draft',JSON.stringify(CF))};
 const b64=s=>{const u=enc.encode(s);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
@@ -587,7 +587,7 @@ R.ov=()=>{wz();renderCd();const H=hLast(),P=H&&(H.prov_all||H.prov);const rows=o
  $('#ovEv').innerHTML=EVT.length?EVT.slice(-8).reverse().map(e=>`<div class="rem"><div class="t"><b>${esc(e.title)}</b><small>${esc(e.org||'')} · ${e.type==='new'?'ชุดใหม่':e.type==='imp'?'เพิ่มไฟล์: '+esc(e.res||''):'ลบชุดข้อมูล'}</small></div><small style="color:var(--ink2);white-space:nowrap">${thDT(e.ts)}</small></div>`).join(''):'<div class="empty">ยังไม่มีความเคลื่อนไหว</div>'};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;const o=orgRows().find(x=>x.name===b.dataset.cp);o&&copy(lineMsg(o),'คัดลอกข้อความ LINE แล้ว ✓')});
 
-R.rd=()=>{const au=CF.target.auto!==false,fy=FYC();$('#tAuto').checked=au;$('#tY').disabled=au;$('#tY').value=au?fy:CF.target.year;$('#tFy').textContent='— ปีงบประมาณ '+(fy+1)+' (1 ต.ค. '+fy+' – 30 ก.ย. '+(fy+1)+') ต้องมีข้อมูลปี '+fy+' · ระบบเลื่อนปีให้เองทุก 1 ต.ค.';$('#tB').value=CF.target.back;$('#tRange').textContent=Y0()+'–'+CUR();const act=activeRound();
+R.rd=()=>{CF.view=Object.assign({scope:'prov',src:'prov'},CF.view||{});$('#vScope').value=CF.view.scope;$('#vSrc').value=CF.view.src;const au=CF.target.auto!==false,fy=FYC();$('#tAuto').checked=au;$('#tY').disabled=au;$('#tY').value=au?fy:CF.target.year;$('#tFy').textContent='— ปีงบประมาณ '+(fy+1)+' (1 ต.ค. '+fy+' – 30 ก.ย. '+(fy+1)+') ต้องมีข้อมูลปี '+fy+' · ระบบเลื่อนปีให้เองทุก 1 ต.ค.';$('#tB').value=CF.target.back;$('#tRange').textContent=Y0()+'–'+CUR();const act=activeRound();
  $('#rList').innerHTML=(CF.rounds||[]).length?CF.rounds.map((r,i)=>`<div class="rd${act===r?' act':''}" data-i="${i}">${act===r?'<span class="tag">รอบที่ใช้งานอยู่</span>':''}${r.auto?'<span class="tag" style="background:linear-gradient(90deg,#0ea5e9,#6366f1)">⚙ สร้างอัตโนมัติ</span>':''}
   <div class="row"><div class="fld" style="flex:2;min-width:220px"><label>ชื่อรอบ</label><input data-k="name" value="${esc(r.name||'')}" placeholder="เช่น ข้อมูลปี 2569"></div><div class="fld" style="width:120px"><label>ปีข้อมูล</label><input data-k="year" type="number" value="${esc(r.year||CUR())}"></div>
    <label class="row" style="gap:8px;margin-top:10px"><span class="sw"><input type="checkbox" data-k="on" ${r.on!==false?'checked':''}><i></i></span>เปิดใช้</label><button class="b sm r" data-del="${i}" type="button" style="margin-top:10px">ลบ</button></div>
@@ -595,6 +595,7 @@ R.rd=()=>{const au=CF.target.auto!==false,fy=FYC();$('#tAuto').checked=au;$('#tY
   <div class="fld"><label>เตือนล่วงหน้า (วันก่อนกำหนดส่ง)</label><div class="rch">${(r.remind||[]).sort((a,b)=>b-a).map(d=>`<span>${d} วัน <button type="button" data-rmd="${d}" aria-label="ลบ">✕</button></span>`).join('')}<input type="number" min="1" max="120" placeholder="+ วัน" data-add></div></div>
   <div class="fld"><label>หมายเหตุที่แสดงในคู่มือ</label><input data-k="note" value="${esc(r.note||'')}" maxlength="140"></div>
   ${tlHTML(r)}</div>`).join(''):'<div class="cd empty">ยังไม่มีรอบ กด “＋ เพิ่มรอบ” เพื่อตั้งกำหนดส่งแรก</div>'};
+['vScope','vSrc'].forEach(id=>$('#'+id).addEventListener('change',e=>{CF.view=Object.assign({},CF.view||{},{[id==='vScope'?'scope':'src']:e.target.value});dirty()}));
 $('#tAuto').addEventListener('change',e=>{CF.target.auto=e.target.checked;if(!e.target.checked)CF.target.year=+$('#tY').value||FYC();else CF.target.year=FYC();dirty();R.rd()});
 $('#tY').addEventListener('input',e=>{CF.target.year=+e.target.value||2569;$('#tRange').textContent=Y0()+'–'+CUR();dirty()});$('#tB').addEventListener('input',e=>{CF.target.back=Math.max(1,+e.target.value||5);$('#tRange').textContent=Y0()+'–'+CUR();dirty()});
 $('#rAdd').addEventListener('click',()=>{const y=CUR();CF.rounds=CF.rounds||[];CF.rounds.push({id:'r'+Date.now().toString(36),name:'ข้อมูลปี '+y,year:y,open:todayISO(),due:'',remind:[14,7,3,1],report:'',note:'',on:true});dirty();R.rd()});

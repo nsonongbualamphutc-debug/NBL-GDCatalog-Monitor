@@ -943,6 +943,9 @@ body::after{opacity:.25}
  .pnav .wrap,.tbl-w,.tw{-webkit-overflow-scrolling:touch}
 }
 @media (hover:none){[class]:hover{transform:none}}
+
+.kscope{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-radius:12px;background:rgba(6,20,32,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);font-size:12.5px;color:rgba(230,244,250,.85);line-height:1.4}
+.kscope b{font:600 13px Kanit,sans-serif;color:#5eead4}.kscope b.w{color:#fbbf24}.kscope span{position:relative;padding-left:12px}.kscope span::before{content:"";position:absolute;left:0;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:rgba(255,255,255,.45)}
 </style>
 </head>
 <body>
@@ -1026,6 +1029,7 @@ body::after{opacity:.25}
         <div class="kpi"><span>ผ่านครบ 3 เกณฑ์</span><b id="kPass" style="color:var(--ok)">–</b><small id="kPassS"></small></div>
         <div class="kpi"><span>หน่วยงาน</span><b id="kOrg">–</b><small id="kOrgS"></small></div>
         <div class="kpi"><span>กลุ่มข้อมูล</span><b id="kGrp">–</b><small id="kGrpS"></small></div>
+        <div class="kscope" id="kScope"></div>
       </div>
     </div>
   </div>
@@ -1416,13 +1420,16 @@ function scoped(k){const P=CFG.prov,ex={orgs:0,ds:0,exempt:[]},orgs={};let raw=[
 /*CORE-END*/
 
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={cur:(d=>d.getUTCFullYear()+543-(d.getUTCMonth()>=9?0:1))(new Date(Date.now()+252e5)),back:5,poll:5,strict:false,xls:true,sound:true,notif:false,prov:false,fyAuto:true};
-let CFG=Object.assign({},DEF,LS.get('gdhm.cfg',{}));if(CFG.fyAuto!==false)CFG.cur=DEF.cur; /* ปีงบประมาณ ต.ค.–ก.ย.: ปีงบ X ต้องมีข้อมูลปี X-1 เปลี่ยนเองทุก 1 ต.ค. */
-if(LS.get('gdhm.cfgv',0)<2){CFG.prov=false;LS.set('gdhm.cfg',CFG);LS.set('gdhm.cfgv',2)}
+const DEF={cur:(d=>d.getUTCFullYear()+543-(d.getUTCMonth()>=9?0:1))(new Date(Date.now()+252e5)),back:5,poll:5,strict:false,xls:true,sound:true,notif:false,prov:true,fyAuto:true};
+let CFG=Object.assign({},DEF,LS.get('gdhm.cfg',{}));if(CFG.fyAuto!==false)CFG.cur=DEF.cur;
+/* ขอบเขต/แหล่งข้อมูล: ทุกเครื่องเริ่มที่ค่าเดียวกัน (ผู้ดูแลกำหนดใน admin) เปลี่ยนชั่วคราวได้เฉพาะแท็บที่เปิดอยู่ */
+const SES=(()=>{try{return JSON.parse(sessionStorage.getItem('gdhm.ses')||'{}')}catch(e){return{}}})();const sesSet=(k,v)=>{SES[k]=v;try{sessionStorage.setItem('gdhm.ses',JSON.stringify(SES))}catch(e){}};
+const VIEW=Object.assign({scope:'prov',src:'prov'},LS.get('gdhm.view',{}));CFG.prov=SES.prov!=null?SES.prov:VIEW.scope!=='all'; /* ปีงบประมาณ ต.ค.–ก.ย.: ปีงบ X ต้องมีข้อมูลปี X-1 เปลี่ยนเองทุก 1 ต.ค. */
+
 
 const S={raw:[],ds:[],orgs:{},orgList:[],byOrg:{},groups:{},lastSync:null,lightMap:{prov:{},nat:{}},
   f:{q:'',org:'',grp:'',fmt:'',type:'',chan:'',lvl:'',st:'all'},page:1,per:40,agSort:{k:'score',d:-1},agF:'all',agQ:'',
-  events:(()=>{let E=LS.get('gdhm.events',[]);if(!LS.get('gdhm.evfix',0)){const seen=new Set();E=E.filter(x=>{const k=[x.type,x.t,x.d||'',x.id||''].join('|');if(seen.has(k))return false;seen.add(k);return true});LS.set('gdhm.events',E);LS.set('gdhm.unread',0);LS.set('gdhm.evfix',1)}return E})(),unread:Math.min(LS.get('gdhm.unread',0),LS.get('gdhm.events',[]).length),nextAt:0,busy:false,charts:{},hist:[],deep:{},shist:[],sevents:[],sdaily:null,sviewsAt:0,store:{prov:{orgs:[],raw:[],ok:false},nat:{orgs:[],raw:[],ok:false}},src:LS.get('gdhm.src','prov'),views:LS.get('gdhm.views',{}),allOrgs:[],allRaw:[],excluded:{orgs:0,ds:0},viewsNext:0,viewsBusy:false};
+  events:(()=>{let E=LS.get('gdhm.events',[]);if(!LS.get('gdhm.evfix',0)){const seen=new Set();E=E.filter(x=>{const k=[x.type,x.t,x.d||'',x.id||''].join('|');if(seen.has(k))return false;seen.add(k);return true});LS.set('gdhm.events',E);LS.set('gdhm.unread',0);LS.set('gdhm.evfix',1)}return E})(),unread:Math.min(LS.get('gdhm.unread',0),LS.get('gdhm.events',[]).length),nextAt:0,busy:false,charts:{},hist:[],deep:{},shist:[],sevents:[],sdaily:null,sviewsAt:0,store:{prov:{orgs:[],raw:[],ok:false},nat:{orgs:[],raw:[],ok:false}},src:SES.src||VIEW.src||'prov',views:LS.get('gdhm.views',{}),allOrgs:[],allRaw:[],excluded:{orgs:0,ds:0},viewsNext:0,viewsBusy:false};
 
 /* ---------- utils ---------- */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1526,7 +1533,7 @@ function renderHero(){try{const D0=S.ds;if($('#dbN')){$('#dbN').textContent=fmtN
   const pass=D.filter(d=>d.status==='pass').length,c1=D.filter(d=>d.c1).length,c2=D.filter(d=>d.c2).length,c3=D.filter(d=>d.c3).length;
   const orgsW=Object.values(S.byOrg).filter(o=>o.n>0).length,orgsAll=Object.keys(S.byOrg).length;
   const p=pct(pass,n);$('#ringC').style.strokeDashoffset=502.65*(1-p/100);anim($('#ringV'),p,'<small>%</small>');
-  anim($('#kTot'),n);$('#kTotS').textContent='ไฟล์ข้อมูล '+fmtN(D.reduce((a,d)=>a+d.nres,0))+' ไฟล์'+(CFG.prov&&S.excluded.ds?' · ตัดข้อมูลกรม '+S.excluded.ds+' ชุด':'');
+  anim($('#kTot'),n);{const ks=$('#kScope'),ex=S.excluded.ds||D.filter(d=>d.lvl==='dept').length,st=S.store[S.src]||{};if(ks)ks.innerHTML=(CFG.prov?`<b>✓ นับเฉพาะหน่วยงานระดับจังหวัด</b><span>ไม่รวมระดับกรม ${fmtN(ex)} ชุด</span>`:`<b class="w">นับทุกหน่วยงาน (รวมระดับกรม ${fmtN(ex)} ชุด)</b><span>ตัวเลขทางการใช้ “เฉพาะหน่วยงานจังหวัด”</span>`)+`<span>${esc(SRCS[S.src].short)}</span><span>ปีงบ ${CFG.cur+1} · ข้อมูลปี ${CFG.cur}</span>${st.at?`<span>ข้อมูล ณ ${new Date(st.at).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})} น.</span>`:''}`}$('#kTotS').textContent='ไฟล์ข้อมูล '+fmtN(D.reduce((a,d)=>a+d.nres,0))+' ไฟล์'+(CFG.prov&&S.excluded.ds?' · ตัดข้อมูลกรม '+S.excluded.ds+' ชุด':'');
   anim($('#kPass'),pass);$('#kPassS').textContent='ใกล้ผ่าน (2/3) '+fmtN(D.filter(d=>d.status==='near').length)+' ชุด';
   anim($('#kOrg'),orgsAll);$('#kOrgS').textContent=(CFG.prov?'ระดับจังหวัด · ':'')+'มีชุดข้อมูล '+orgsW+' · ยังไม่มี '+(orgsAll-orgsW);
   const gN=Object.keys(S.groups).filter(g=>g!=='(ไม่ระบุกลุ่ม)').length;anim($('#kGrp'),gN);$('#kGrpS').textContent='ไม่ระบุกลุ่ม '+fmtN((S.groups['(ไม่ระบุกลุ่ม)']||[]).length)+' ชุด';
@@ -1959,7 +1966,7 @@ function bind(){
   $('#stPills').onclick=e=>{const b=e.target.closest('[data-st]');if(b){S.f.st=b.dataset.st;S.page=1;renderTable()}};
   $('#pager').onclick=e=>{const b=e.target.closest('[data-p]');if(b&&!b.disabled){S.page=+b.dataset.p;renderTable();goTable()}};
   $('#tb').onclick=e=>{const r=e.target.closest('tr[data-id]');if(r)openDs(r.dataset.id)};
-  $('#scopeSw').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const v=b.dataset.p==='1';if(v===!!CFG.prov)return;CFG.prov=v;LS.set('gdhm.cfg',CFG);applyScope();renderAll();renderSync();fetchViews()};
+  $('#scopeSw').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const v=b.dataset.p==='1';if(v===!!CFG.prov)return;CFG.prov=v;sesSet('prov',v);applyScope();renderAll();renderSync();fetchViews()};
   $('#agBanner').onclick=e=>{if(e.target.closest('#abX'))setF('org','',false);if(e.target.closest('#abRep'))location.hash='org-'+S.f.org;if(e.target.closest('#abLink'))copyLink(S.f.org)};
   $('#mx').onclick=e=>{const rb=e.target.closest('[data-rep]');if(rb){e.stopPropagation();location.hash='org-'+rb.dataset.rep;return}
     const th=e.target.closest('th[data-k]');if(th){if(th.dataset.k==='rep')return;const k=th.dataset.k==='dist'?'pp':th.dataset.k==='grade'?'score':th.dataset.k;S.agSort={k,d:S.agSort.k===k?-S.agSort.d:(k==='title'?1:-1)};renderMatrix();return}
@@ -1977,7 +1984,7 @@ function bind(){
   $('#btnSet').onclick=()=>{$('#sFy').checked=CFG.fyAuto!==false;$$('.fyN').forEach(e=>e.textContent=DEF.cur+1);$('#sCur').disabled=$('#sFy').checked;$('#sCur').value=CFG.fyAuto!==false?DEF.cur:CFG.cur;$('#sBack').value=CFG.back;$('#sPoll').value=CFG.poll;$('#sStrict').checked=CFG.strict;$('#sXls').checked=CFG.xls;$('#sSound').checked=CFG.sound;$('#sNotif').checked=CFG.notif;$('#sProv').checked=CFG.prov;openDrawer('#dSet')};
   $('#sNotif').onchange=e=>{if(e.target.checked&&'Notification'in window&&Notification.permission!=='granted')Notification.requestPermission().then(p=>{if(p!=='granted')e.target.checked=false})};
   $('#sSave').onclick=()=>{CFG={fyAuto:$('#sFy').checked,cur:$('#sFy').checked?DEF.cur:(+$('#sCur').value||DEF.cur),back:Math.max(1,+$('#sBack').value||DEF.back),poll:Math.max(1,+$('#sPoll').value||DEF.poll),strict:$('#sStrict').checked,xls:$('#sXls').checked,sound:$('#sSound').checked,notif:$('#sNotif').checked,prov:$('#sProv').checked};
-    LS.set('gdhm.cfg',CFG);closeDrawers();applyScope();renderAll();renderSync();fetchViews();['prov','nat'].forEach(k=>{if(S.store[k].ok)LS.set('gdhm.snap.v3.'+k,snapshotOf(k))});LS.set('gdhm.snapcfg',[CFG.cur,CFG.back,CFG.strict,CFG.xls,CFG.prov].join('|'));S.nextAt=Date.now()+CFG.poll*60000;toast({type:'info',t:'บันทึกการตั้งค่าแล้ว',d:'ตรวจใหม่ตามเกณฑ์ปี '+CFG.cur+' ย้อนหลัง '+CFG.back+' ปี'})};
+    LS.set('gdhm.cfg',CFG);sesSet('prov',!!CFG.prov);closeDrawers();applyScope();renderAll();renderSync();fetchViews();['prov','nat'].forEach(k=>{if(S.store[k].ok)LS.set('gdhm.snap.v3.'+k,snapshotOf(k))});LS.set('gdhm.snapcfg',[CFG.cur,CFG.back,CFG.strict,CFG.xls,CFG.prov].join('|'));S.nextAt=Date.now()+CFG.poll*60000;toast({type:'info',t:'บันทึกการตั้งค่าแล้ว',d:'ตรวจใหม่ตามเกณฑ์ปี '+CFG.cur+' ย้อนหลัง '+CFG.back+' ปี'})};
 }
 
 
@@ -1996,6 +2003,7 @@ function bind(){
   c.rounds=((R,cur)=>{R=(R||[]).filter(Boolean).slice();if(!cur||R.some(r=>+r.year===+cur))return R;const prev=R.filter(r=>r.due&&+r.year<cur).sort((a,b)=>b.year-a.year)[0];R.push({id:'auto'+cur,name:'ข้อมูลปี '+cur,year:+cur,open:(cur-543)+'-10-01',due:prev?(+prev.due.slice(0,4)+(cur-prev.year))+prev.due.slice(4):'',remind:(prev&&prev.remind)||[14,7,3,1],report:'',note:'สร้างอัตโนมัติเมื่อขึ้นปีงบประมาณใหม่',on:true,auto:true});return R})(c.rounds,c.target&&c.target.auto===false?+c.target.year:DEF.cur);const R=(c.rounds||[]).filter(r=>r.due&&r.on!==false).sort((p,q)=>p.due<q.due?-1:1);const r=R.find(r=>end(r.due)>=Date.now()-14*864e5)||null;const st=document.getElementById('rstrip');
   if(r){st.hidden=false;const tk=()=>{const ms=end(r.due)-Date.now(),A=Math.abs(ms);st.classList.toggle('x',ms<0);st.innerHTML=`<span>⏰ กำหนดส่ง${esc(r.name?' '+r.name:'')}: <b>${thD(r.due)}</b></span><span class="cdx">${ms<0?'เลยกำหนด':'เหลือ'} <span>${Math.floor(A/864e5)} วัน</span><span>${pd(Math.floor(A%864e5/36e5))}:${pd(Math.floor(A%36e5/6e4))}:${pd(Math.floor(A%6e4/1e3))}</span></span><a href="guide.html#fill" target="_blank" rel="noopener">✨ ตัวช่วยกรอกปีใหม่ →</a>`};tk();setInterval(tk,1000)}
   if(c.exempt&&Object.keys(c.exempt).length){S.exempt=c.exempt;try{if(S.store.prov.ok){applyScope();renderAll()}}catch(e){}}
+  {const v=Object.assign({scope:'prov',src:'prov'},c.view||{});LS.set('gdhm.view',v);let ch=false;if(SES.prov==null&&CFG.prov!==(v.scope!=='all')){CFG.prov=v.scope!=='all';ch=true}if(!SES.src&&S.src!==v.src&&(v.src!=='nat'||S.store.nat.ok)){S.src=v.src;ch=true}if(ch)try{if(S.store.prov.ok){applyScope();renderAll()}}catch(e){}}
   const t=Object.assign({},c.target||{});if(t.auto!==false)t.year=DEF.cur;if(+t.year>2500&&LS.get('gdhm.admy',0)!==+t.year+'/'+(+t.back||5)){LS.set('gdhm.admy',+t.year+'/'+(+t.back||5));if(CFG.cur!==+t.year||CFG.back!==(+t.back||5)){CFG.cur=+t.year;CFG.back=+t.back||5;LS.set('gdhm.cfg',CFG);try{applyScope();renderAll()}catch(e){}}}
  }).catch(()=>{})})();
 
@@ -2302,7 +2310,7 @@ function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.s
     if(e.target.closest('#issX')){issSel=null;renderIssues();return}if(e.target.closest('#issExp')){expIssue();return}
     if(e.target.closest('#issToTbl')){setF('grp',ISSUES[issSel].g);return}const r=e.target.closest('[data-id]');if(r)openDs(r.dataset.id)};
   $('#srcSw').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||b.dataset.s===S.src)return;if(b.dataset.s==='nat'&&!S.store.nat.ok){toast({type:'err',t:'ระบบกลางยังเชื่อมต่อไม่ได้',d:S.store.nat.err||'กำลังลองใหม่'});return}
-    S.src=b.dataset.s;LS.set('gdhm.src',S.src);S.f={q:'',org:'',grp:'',fmt:'',type:'',chan:'',lvl:'',st:'all'};$('#q').value='';S.page=1;HF.org='';applyScope();renderAll();fetchViews();
+    S.src=b.dataset.s;sesSet('src',S.src);S.f={q:'',org:'',grp:'',fmt:'',type:'',chan:'',lvl:'',st:'all'};$('#q').value='';S.page=1;HF.org='';applyScope();renderAll();fetchViews();
     toast({type:'info',t:'สลับไปยัง '+SRCS[S.src].short,d:fmtN(S.ds.length)+' ชุดข้อมูล · '+SRCS[S.src].host})};
   $('#syncBox').onclick=e=>{const t=e.target.closest('#syTabs [data-v]');if(t){syTab=t.dataset.v;renderSync();return}const r=e.target.closest('tr[data-o]');if(r&&S.src==='prov'){setF('org',r.dataset.o)}};$('#vTopT').onclick=e=>{const b=e.target.closest('[data-v]');if(b){vTopMode=b.dataset.v;$$('#vTopT .pill').forEach(x=>x.classList.toggle('on',x===b));renderViews()}};
   const msgs=['กำลังดึงรายการชุดข้อมูลทั้งหมด…','กำลังตรวจปีย้อนหลังและปีปัจจุบัน…','กำลังตรวจมาตรฐาน Machine Readable…','กำลังสรุปผลรายหน่วยงาน…'];let mi=0;const mt=setInterval(()=>{$('#loadMsg').textContent=msgs[mi++%msgs.length]},1400);
