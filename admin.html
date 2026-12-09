@@ -825,8 +825,8 @@ const loadCore=async(base,tgt,exm)=>{const h=await fetch(base+'index.html',{cach
  return {CF,run,label}};
 /* extra quality checks (outside the 3 criteria) */
 const qIssues=(d,label)=>{const L=[];
- if(d.mdMiss&&d.mdMiss.length)L.push({k:'md',lv:d.md<60?2:1,t:'Metadata ส่วนหลักยังไม่ครบ ('+(d.mdN?d.mdN-d.mdMiss.length:'')+(d.mdN?'/'+d.mdN:'')+')',x:'ขาด: '+d.mdMiss.map(label).join(', '),f:'เปิด “แก้ไขชุดข้อมูล” แล้วกรอกช่องที่ขาดให้ครบ'});
- if(d.mdQ&&d.mdQ.length)L.push({k:'mdq',lv:d.mdQ.some(q=>q.lv>1)?2:1,t:'Metadata มีข้อสังเกต '+d.mdQ.length+' เรื่อง (ตามมาตรฐาน สพร.)',x:d.mdQ.map(q=>q.t).join(' · '),f:d.mdQ.map(q=>q.f).join(' · ')});
+ if(d.mdMiss&&d.mdMiss.length)L.push({k:'md',lv:2,t:'Metadata ส่วนหลักยังไม่ครบ ('+(d.mdN?d.mdN-d.mdMiss.length:'')+(d.mdN?'/'+d.mdN:'')+')',x:'ขาด: '+d.mdMiss.map(label).join(', '),f:'เปิด “แก้ไขชุดข้อมูล” แล้วกรอกช่องที่ขาดให้ครบ'});
+ if(d.mdQ&&d.mdQ.length)L.push({k:'mdq',lv:1,t:'Metadata มีข้อแนะนำ '+d.mdQ.length+' เรื่อง (ไม่บังคับ)',x:d.mdQ.map(q=>q.t).join(' · '),f:d.mdQ.map(q=>q.f).join(' · ')});
  if(d.sched==='late')L.push({k:'late',lv:2,t:'เลยรอบปรับปรุงมา '+d.lateDays+' วัน',x:'ความถี่ที่ระบุ: ทุก '+(d.freq||'-'),f:'อัปเดตข้อมูลตามรอบ หรือแก้ “ความถี่การปรับปรุง” ให้ตรงกับความจริง'});
  else if(d.sched==='soon')L.push({k:'soon',lv:0,t:'ใกล้ถึงรอบปรับปรุงภายใน 30 วัน',x:'ความถี่ที่ระบุ: ทุก '+(d.freq||'-'),f:'เตรียมข้อมูลรอบใหม่ไว้ล่วงหน้า'});
  (d.anomalies||[]).forEach(a=>L.push({k:'ano',lv:2,t:a,x:'',f:'แก้ “ปีแรก/ปีสุดท้ายของข้อมูล” ในข้อมูลเมตาให้ถูกต้อง'}));

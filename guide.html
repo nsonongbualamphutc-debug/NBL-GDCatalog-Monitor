@@ -1769,10 +1769,10 @@ const runVerify=async url=>{const out=$('#vOut');$('#vIn').value=url;document.ge
  const pub=!p.private;
  /* ตรวจ Metadata ตามมาตรฐาน สพร. (กติกาเดียวกับแดชบอร์ด: md-rules.js) */
  const mdCard=(()=>{const M=window.GDMD;if(!M)return'';const rs=(p.resources||[]).filter(r=>r.state!=='deleted');const miss=M.MDS.filter(([k])=>M.mdHas(p,k,rs)===false),Q=M.mdQual(p,rs);
-  const opt=M.MDO.filter(([k])=>M.mdHas(p,k,rs)===false); /* ช่องข้อมูลสถิติแจ้งในข้อสังเกตแล้ว */const bad=miss.length||Q.some(q=>q.lv>1),g=!miss.length&&!Q.length;
+  const opt=M.MDO.filter(([k])=>M.mdHas(p,k,rs)===false); /* ช่องข้อมูลสถิติแจ้งในข้อแนะนำแล้ว */const bad=miss.length,g=!miss.length;
   const li=(c,t,d)=>`<li><i style="background:${c==='ok'?'var(--ok)':c==='bad'?'var(--bad)':c==='w'?'#d98a00':'#9aa7ab'}">${c==='ok'?'✓':c==='bad'?'✕':c==='w'?'!':'○'}</i><div>${esc(t)}${d?'<small>'+esc(d)+'</small>':''}</div></li>`;
-  return `<div class="vr"><div class="vh"><span class="bd" style="background:${g?'linear-gradient(135deg,#0b8a5a,#3fd49a)':bad?'linear-gradient(135deg,#c62f45,#ff7488)':'linear-gradient(135deg,#b86b00,#ffb547)'}">${g?'✓':'!'}</span><div><b>Metadata ตามมาตรฐาน สพร.</b><small>ส่วนหลัก ${M.MDS.length-miss.length}/${M.MDS.length} รายการ${Q.length?' · ข้อสังเกต '+Q.length+' เรื่อง':''}</small></div></div>
-   <ul>${miss.map(([k,l])=>li('bad','ยังไม่กรอก: '+l,'ช่องบังคับของมาตรฐาน · หน้า “แก้ไขข้อมูลเมตา”')).join('')}${Q.map(q=>li(q.lv>1?'bad':'w',q.t,q.f)).join('')}${g?li('ok','กรอกครบ 15 รายการ ไม่มีข้อสังเกต',''):''}${opt.length?li('i','ควรกรอกเพิ่ม: '+opt.map(x=>x[1]).join(', '),'ไม่บังคับ แต่ช่วยให้ผู้ใช้และระบบตรวจเข้าใจข้อมูลได้ถูกต้อง'):''}</ul>
+  return `<div class="vr"><div class="vh"><span class="bd" style="background:${g?'linear-gradient(135deg,#0b8a5a,#3fd49a)':bad?'linear-gradient(135deg,#c62f45,#ff7488)':'linear-gradient(135deg,#b86b00,#ffb547)'}">${g?'✓':'!'}</span><div><b>Metadata ตามมาตรฐาน สพร.</b><small>ส่วนหลัก ${M.MDS.length-miss.length}/${M.MDS.length} รายการ${Q.length?' · ข้อแนะนำ '+Q.length+' เรื่อง (ไม่บังคับ)':''}</small></div></div>
+   <ul>${miss.map(([k,l])=>li('bad','ยังไม่กรอก: '+l,'ช่องบังคับของมาตรฐาน · หน้า “แก้ไขข้อมูลเมตา”')).join('')}${g?li('ok','กรอกช่องบังคับครบ 15 รายการ ผ่านตามมาตรฐาน',''):''}${Q.map(q=>li('i','แนะนำ: '+q.t,q.f)).join('')}${opt.length?li('i','ควรกรอกเพิ่ม: '+opt.map(x=>x[1]).join(', '),'ไม่บังคับ แต่ช่วยให้ผู้ใช้และระบบตรวจเข้าใจข้อมูลได้ถูกต้อง'):''}</ul>
    ${miss.length||Q.length?`<p style="margin:10px 0 0"><a class="btn2" href="${CAT}/dataset/edit/${encodeURIComponent(p.name)}" target="_blank" rel="noopener">✏ แก้ Metadata บน Catalog ↗</a></p>`:''}</div>`})();
  out.innerHTML=mdCard+res.map(o=>{const L2=[];const ok=(g,t,d)=>L2.push([g,t,d]);
   ok(o.api,o.api?'ขึ้นตารางข้อมูลแล้ว เป็น Data API':'ยังไม่เป็น Data API',o.api?(o.total||0).toLocaleString()+' แถว · '+(o.fields||[]).length+' คอลัมน์':/xls|pdf|doc|jpe?g|png/i.test(o.r.format||o.r.url)?'ไฟล์ '+(o.r.format||'')+' แปลงเป็นตารางไม่ได้ ให้บันทึกเป็น CSV UTF-8 แล้วแทนไฟล์':o.r.url_type!=='upload'?'ทรัพยากรนี้เป็นลิงก์ ไม่ใช่ไฟล์ที่อัปโหลด ให้อัปโหลดไฟล์ CSV แทน':'รอ 1–5 นาทีแล้วตรวจอีกครั้ง ถ้ายังไม่ขึ้นดูหัวข้อปัญหาที่พบบ่อย');
@@ -1817,7 +1817,7 @@ const loadCore=async(base,tgt,exm)=>{const h=await fetch(base+'index.html',{cach
  return {CF,run,label}};
 /* extra quality checks (outside the 3 criteria) */
 const qIssues=(d,label)=>{const L=[];
- if(d.mdMiss&&d.mdMiss.length)L.push({k:'md',lv:d.md<60?2:1,t:'ข้อมูลเมตายังไม่ครบ ('+d.md+'%)',x:'ขาด: '+d.mdMiss.map(label).join(', '),f:'เปิด “แก้ไขชุดข้อมูล” แล้วกรอกช่องที่ขาดให้ครบ'});
+ if(d.mdMiss&&d.mdMiss.length)L.push({k:'md',lv:2,t:'ข้อมูลเมตายังไม่ครบ ('+d.md+'%)',x:'ขาด: '+d.mdMiss.map(label).join(', '),f:'เปิด “แก้ไขชุดข้อมูล” แล้วกรอกช่องที่ขาดให้ครบ'});
  if(d.sched==='late')L.push({k:'late',lv:2,t:'เลยรอบปรับปรุงมา '+d.lateDays+' วัน',x:'ความถี่ที่ระบุ: ทุก '+(d.freq||'-'),f:'อัปเดตข้อมูลตามรอบ หรือแก้ “ความถี่การปรับปรุง” ให้ตรงกับความจริง'});
  else if(d.sched==='soon')L.push({k:'soon',lv:0,t:'ใกล้ถึงรอบปรับปรุงภายใน 30 วัน',x:'ความถี่ที่ระบุ: ทุก '+(d.freq||'-'),f:'เตรียมข้อมูลรอบใหม่ไว้ล่วงหน้า'});
  (d.anomalies||[]).forEach(a=>L.push({k:'ano',lv:2,t:a,x:'',f:'แก้ “ปีแรก/ปีสุดท้ายของข้อมูล” ในข้อมูลเมตาให้ถูกต้อง'}));

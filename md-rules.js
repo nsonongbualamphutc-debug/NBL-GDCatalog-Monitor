@@ -20,17 +20,17 @@ function mdHas(p,k,res){if(k==='tags')return (+p.num_tags||0)>0||(Array.isArray(
   if(!(k in p))return null;const t=mdV(p[k]);return t!==''&&!/^(-|null|none)$/i.test(t)} /* “ไม่ทราบ” เป็นตัวเลือกที่แบบฟอร์มอนุญาต → นับว่ากรอกแล้ว แต่แจ้งเป็นข้อสังเกต */
 const FQ_NOIVL=/ไม่มีการปรับปรุง|ตามเวลาจริง|ไม่ทราบ|อื่น/;
 const FMT_TOK=v=>new Set(String(v||'').toUpperCase().split(/[^A-Z0-9ก-๙]+/).filter(Boolean).flatMap(x=>x==='XLSX'||x==='XLS'?['XLS','XLSX']:x==='TEXT'||x==='TXT'?['TXT','TEXT']:x==='IMAGE'?['JPG','JPEG','PNG','IMAGE']:[x]));
-/* ข้อสังเกตคุณภาพ Metadata (นอกจากการกรอกครบ) · lv 2 = ผิด ต้องแก้ · lv 1 = ควรปรับ */
+/* ข้อแนะนำคุณภาพ Metadata (นอกเหนือจากช่องบังคับ 15 รายการ) · เป็นคำแนะนำเท่านั้น ไม่นับเป็น “ต้องแก้” และไม่นำไปคิดคะแนน */
 function mdQual(p,res){const Q=[],has=k=>k in p,nm=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
   const notes=mdV(p.notes),title=mdV(p.title);
   if(notes&&(nm(notes)===nm(title)||notes.replace(/\s/g,'').length<25))Q.push({k:'notes',r:'desc',lv:1,t:'รายละเอียดสั้นหรือซ้ำกับชื่อชุดข้อมูล',f:'อธิบายว่าข้อมูลคืออะไร เก็บจากไหน ครอบคลุมพื้นที่และช่วงเวลาใด'});
   const mt=mdV(p.maintainer);if(mt&&/^(นาย|นาง|นางสาว|น\.ส\.|ดร\.|ผศ\.|รศ\.|mr\.?|mrs\.?|ms\.?)\s*[ก-๙a-z]/i.test(mt))Q.push({k:'maintainer',r:'person',lv:1,t:'ชื่อผู้ติดต่อเป็นชื่อบุคคล',f:'ใช้ชื่อกลุ่มงาน/ฝ่าย ตามแบบฟอร์ม (“ชื่อฝ่ายงานสำหรับติดต่อ”) ไม่ต้องแก้เมื่อเปลี่ยนผู้รับผิดชอบ'});
-  const em=mdV(p.maintainer_email);if(em&&!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(em))Q.push({k:'maintainer_email',r:'email',lv:2,t:'อีเมลสำหรับติดต่อไม่ถูกรูปแบบ',f:'ใส่อีเมลเดียวในรูปแบบ ชื่อ@โดเมน'});
+  const em=mdV(p.maintainer_email);if(em&&!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(em))Q.push({k:'maintainer_email',r:'email',lv:1,t:'อีเมลสำหรับติดต่อไม่ถูกรูปแบบ',f:'ใส่อีเมลเดียวในรูปแบบ ชื่อ@โดเมน'});
   if(has('geo_coverage')&&/^ไม่มี$/.test(mdV(p.geo_coverage)))Q.push({k:'geo_coverage',r:'geo',lv:1,t:'ขอบเขตเชิงพื้นที่ระบุว่า “ไม่มี”',f:'เลือกระดับพื้นที่ของข้อมูล เช่น จังหวัด หรือ อำเภอ'});
   const fu=mdV(p.update_frequency_unit);if(/^ไม่ทราบ$/.test(fu))Q.push({k:'update_frequency_unit',r:'freq',lv:1,t:'ความถี่การปรับปรุงระบุว่า “ไม่ทราบ”',f:'เลือกความถี่จริง เช่น ปี / ไตรมาส / เดือน เพื่อให้ระบบคำนวณกำหนดปรับปรุงได้'});
   else if(fu&&!FQ_NOIVL.test(fu)&&has('update_frequency_interval')&&!(parseFloat(p.update_frequency_interval)>0))Q.push({k:'update_frequency_unit',r:'ivl',lv:1,t:'ไม่ได้ใส่ค่าความถี่ของการปรับปรุง',f:'ใส่ตัวเลข เช่น 1 (= ทุก 1 '+fu+')'});
   [['license_id','license_id_other','สัญญาอนุญาต'],['update_frequency_unit','update_frequency_unit_other','ความถี่การปรับปรุง'],['geo_coverage','geo_coverage_other','ขอบเขตเชิงพื้นที่'],['data_format','data_format_other','รูปแบบการเก็บข้อมูล']].forEach(([a,b,l])=>{
-    if(has(b)&&/อื่น/.test(mdV(p[a]))&&!mdV(p[b]))Q.push({k:a,r:'other',lv:2,t:'เลือก “อื่นๆ” ใน'+l+' แต่ไม่ได้ระบุ',f:'พิมพ์รายละเอียดในช่องที่อยู่ถัดจากตัวเลือก “อื่นๆ”'})});
+    if(has(b)&&/อื่น/.test(mdV(p[a]))&&!mdV(p[b]))Q.push({k:a,r:'other',lv:1,t:'เลือก “อื่นๆ” ใน'+l+' แต่ไม่ได้ระบุ',f:'พิมพ์รายละเอียดในช่องที่อยู่ถัดจากตัวเลือก “อื่นๆ”'})});
   const dec=FMT_TOK(mdV(p.data_format)),act=new Set();res.forEach(r=>{const f=String(r.format||'').toUpperCase().trim();if(f&&!/^(HTML|URL|API|WEB|LINK)$/.test(f))FMT_TOK(f).forEach(x=>act.add(x))});
   if(dec.size&&act.size&&![...act].some(x=>dec.has(x))&&!dec.has('DATABASE'))Q.push({k:'data_format',r:'fmt',lv:1,t:'รูปแบบการเก็บข้อมูลไม่ตรงกับไฟล์จริง (ระบุ '+mdV(p.data_format)+' แต่ไฟล์เป็น '+[...act].slice(0,3).join('/')+')',f:'แก้ช่อง “รูปแบบการเก็บข้อมูล” ให้ตรงกับไฟล์ที่แนบ'});
   const dc=mdV(p.data_category);if(dc&&!/สาธารณะ/.test(dc))Q.push({k:'data_category',r:'cat',lv:1,t:'หมวดหมู่ข้อมูลเป็น “'+dc+'” แต่เผยแพร่สาธารณะ',f:'ตรวจสอบหมวดหมู่ตามธรรมาภิบาลข้อมูล ถ้าเปิดเผยได้ควรเป็น “ข้อมูลสาธารณะ”'});
