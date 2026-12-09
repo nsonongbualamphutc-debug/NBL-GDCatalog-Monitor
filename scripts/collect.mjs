@@ -82,7 +82,11 @@ function trim(p, nat) {
     metadata_created: p.metadata_created, metadata_modified: p.metadata_modified, notes: cut(p.notes, 300)
   };
   for (const k of ['first_year_of_data', 'last_year_of_data', 'last_updated_date', 'data_type', 'data_format', 'update_frequency_interval', 'update_frequency_unit',
-    'geo_coverage', 'maintainer', 'maintainer_email', 'data_source', 'unit_of_measure', 'license_id', 'objective']) if (p[k] != null) t[k] = p[k];
+    'geo_coverage', 'maintainer', 'maintainer_email', 'data_source', 'unit_of_measure', 'license_id', 'objective',
+    // Metadata ส่วนหลัก/เสริม ตามแบบฟอร์ม GD Catalog (ใช้ตรวจ Metadata ตามมาตรฐาน สพร.)
+    'data_category', 'accessible_condition', 'data_classification', 'data_language', 'license_id_other', 'update_frequency_unit_other',
+    'geo_coverage_other', 'data_format_other', 'disaggregate', 'unit_of_multiplier', 'geographic_data_set', 'equivalent_scale'])
+    if (p[k] != null) t[k] = typeof p[k] === 'string' ? cut(p[k], 300) : p[k];
   if (nat) t.extras = (p.extras || []).filter(e => e.key === 'source_dataset_id' || e.key === 'harvest_url');
   return t;
 }
