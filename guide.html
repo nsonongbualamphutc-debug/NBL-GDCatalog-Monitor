@@ -973,6 +973,14 @@ header.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1
 }
 @media (hover:none){[class]:hover{transform:none}}
 
+
+/* ===== Metadata 15 รายการ ===== */
+.mdck{margin:0 0 18px;border:1px solid var(--line,#dfe7ea);border-radius:18px;background:var(--card,#fff);padding:4px 18px}
+.mdck summary{cursor:pointer;padding:12px 0;font:600 16px Kanit,sans-serif;color:var(--ink,#0f2a33)}
+.mdck-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;padding:4px 0 10px}
+.mdck-g>div{padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#14b8a6 6%,transparent);border:1px solid color-mix(in srgb,#14b8a6 18%,transparent)}
+.mdck-g b{display:block;font:600 14px Kanit,sans-serif}.mdck-g span{font-size:13.5px;color:var(--ink2,#4b5f66);line-height:1.5}.mdck-g em{font-style:normal;color:#c2410c;font-weight:600}
+.mdck-n{font-size:13.5px;color:var(--ink2,#4b5f66);margin:0 0 12px}
 /* ===== ภาพ 3D ชุด v1.1 ===== */
 .cvx-a{position:relative;overflow:hidden;isolation:isolate}
 .cvx-a::before{content:"";position:absolute;inset:0;background:url(assets/guide/cvx-bg.webp) right center/cover no-repeat;opacity:.42;-webkit-mask-image:linear-gradient(90deg,transparent 25%,#000 85%);mask-image:linear-gradient(90deg,transparent 25%,#000 85%);z-index:-1}
@@ -1327,10 +1335,30 @@ header.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1
  <div class="sh rv"><div class="no nimg"><img src="assets/guide/ic-check.webp" alt="" loading="lazy"><b>4</b></div><div><span class="kd">✓ หลังอัปโหลด · ตรวจว่าผ่าน</span><h2>ตรวจผลบนแดชบอร์ดจังหวัด</h2><p>ระบบตรวจซ้ำอัตโนมัติทุกชั่วโมง ผลจะขึ้นภายใน 1 ชั่วโมงหลังอัปเดต</p></div></div>
  <div class="step rv" style="grid-template-columns:1fr" id="verify">
   <div class="t"><h3><b>⚡</b>ตรวจทันทีหลังอัปโหลด ไม่ต้องรอแดชบอร์ด</h3>
-   <p style="margin:0 0 10px;color:var(--ink2)">วางลิงก์ชุดข้อมูลหรือทรัพยากรจาก Catalog ระบบเช็คให้ว่าขึ้น Data API แล้วหรือยัง มีปีครบไหม และปีในข้อมูลเมตาตรงกับไฟล์หรือเปล่า</p>
+   <p style="margin:0 0 10px;color:var(--ink2)">วางลิงก์ชุดข้อมูลหรือทรัพยากรจาก Catalog ระบบเช็คให้ว่าขึ้น Data API แล้วหรือยัง มีปีครบไหม ปีในข้อมูลเมตาตรงกับไฟล์หรือเปล่า และ<b>กรอก Metadata ครบ 15 รายการตามมาตรฐาน สพร.</b>หรือยัง</p>
    <div class="vf"><input id="vIn" type="url" inputmode="url" placeholder="https://nongbualamphu.gdcatalog.go.th/dataset/…" aria-label="ลิงก์ชุดข้อมูล"><button class="btn2" id="vGo" type="button">ตรวจเลย</button></div>
    <div class="vo" id="vOut"></div></div>
  </div>
+ <details class="mdck rv" id="metadata"><summary>📋 Metadata 15 รายการที่ต้องกรอก (มาตรฐาน สพร.) · กดเพื่อดูวิธีกรอกให้ผ่านการตรวจ</summary>
+  <div class="mdck-g">
+   <div><b>1. ประเภทชุดข้อมูล</b><span>เลือกให้ตรง เช่น ข้อมูลสถิติ / ข้อมูลระเบียน</span></div>
+   <div><b>2. ชื่อชุดข้อมูล</b><span>ชื่อที่บอกได้ว่าเป็นข้อมูลอะไร</span></div>
+   <div><b>3. องค์กร</b><span>หน่วยงานเจ้าของข้อมูล</span></div>
+   <div><b>4. ชื่อฝ่ายงานสำหรับติดต่อ</b><span>ใส่ชื่อกลุ่มงาน/ฝ่าย <em>ไม่ใส่ชื่อบุคคล</em></span></div>
+   <div><b>5. อีเมลสำหรับติดต่อ</b><span>อีเมลของกอง/ฝ่าย ใส่อีเมลเดียว รูปแบบถูกต้อง</span></div>
+   <div><b>6. คำสำคัญ</b><span>คำที่คนใช้ค้นหา เช่น เรื่อง หน่วยงาน พื้นที่</span></div>
+   <div><b>7. รายละเอียด</b><span>อธิบายว่าข้อมูลคืออะไร เก็บจากไหน ครอบคลุมพื้นที่/ช่วงเวลาใด <em>ไม่คัดลอกชื่อชุดข้อมูลมาใส่</em></span></div>
+   <div><b>8. วัตถุประสงค์</b><span>เลือกได้มากกว่า 1 ข้อ</span></div>
+   <div><b>9. ความถี่ของการปรับปรุง</b><span>เลือกหน่วย (ปี/ไตรมาส/เดือน) <em>และใส่ตัวเลข</em> เช่น 1</span></div>
+   <div><b>10. ขอบเขตเชิงภูมิศาสตร์</b><span>เลือกระดับพื้นที่จริง เช่น จังหวัด / อำเภอ (ไม่เลือก “ไม่มี”)</span></div>
+   <div><b>11. แหล่งที่มา</b><span>ได้ข้อมูลมาจากไหน เช่น ทะเบียน / การรายงาน / สำรวจ</span></div>
+   <div><b>12. รูปแบบการเก็บข้อมูล</b><span>ให้ตรงกับไฟล์ที่แนบจริง (CSV ↔ CSV)</span></div>
+   <div><b>13. หมวดหมู่ตามธรรมาภิบาลข้อมูล</b><span>ข้อมูลที่เปิดเผยได้ เลือก “ข้อมูลสาธารณะ”</span></div>
+   <div><b>14. สัญญาอนุญาต</b><span>ส่วนใหญ่ใช้ Open Data Common · ถ้าเลือก “อื่นๆ” ต้องระบุ</span></div>
+   <div><b>15. เงื่อนไขในการเข้าถึงข้อมูล</b><span>เช่น “ไม่มีการจำกัดการเข้าถึงข้อมูล” <em>ช่องนี้ถูกลืมบ่อยที่สุด</em></span></div>
+  </div>
+  <p class="mdck-n">ข้อมูลสถิติควรกรอกเพิ่ม: ปีข้อมูลที่เริ่มต้นจัดทำ · ปีข้อมูลล่าสุดที่เผยแพร่ · หน่วยวัด — ระบบใช้ช่วงปีนี้ตรวจเกณฑ์ย้อนหลัง 5 ปี · ตรวจรายชุดได้ทันทีด้วยช่องด้านบน</p>
+ </details>
  <div class="step rv">
   <div class="t"><ol><li>เปิด <a href="https://nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/">แดชบอร์ดตรวจสถานะข้อมูล GD Catalog</a></li><li>ไปหน้า <span class="key">หน่วยงาน</span> แล้วคลิกชื่อหน่วยงานของท่าน</li><li>กด <span class="key">📄 รายงานหน่วยงาน</span> จะเห็นทุกชุดข้อมูลพร้อมสิ่งที่ต้องแก้</li></ol>
    <div class="scroll"><table class="stack"><thead><tr><th>สถานะ</th><th>ความหมาย</th><th>ทำอะไรต่อ</th></tr></thead><tbody>
@@ -1739,7 +1767,14 @@ const runVerify=async url=>{const out=$('#vOut');$('#vIn').value=url;document.ge
  const res=await Promise.all(L.slice(0,6).map(async r=>{const o={r,api:0};try{const d=await jsonp('datastore_search',{resource_id:r.id,limit:5});o.api=1;o.total=d.total;o.fields=d.fields.map(f=>f.id).filter(x=>x!=='_id'&&x!=='_full_text');o.rec=d.records;
   const yf=o.fields[yearCol(o.fields)];if(yf){o.yf=yf;try{const y=await jsonp('datastore_search',{resource_id:r.id,fields:yf,distinct:'true',limit:2000});o.yrs=new Set(y.records.map(x=>yNum(x[yf])).filter(v=>!isNaN(v)))}catch(e){}}try{const lr=await jsonp('datastore_search',{resource_id:r.id,limit:6,sort:yf?'"'+yf+'" desc, _id desc':'_id desc'});if(lr.records&&lr.records.length)o.rec=lr.records;o.latest=1}catch(e){}}catch(e){o.err=e.message}return o}));
  const pub=!p.private;
- out.innerHTML=res.map(o=>{const L2=[];const ok=(g,t,d)=>L2.push([g,t,d]);
+ /* ตรวจ Metadata ตามมาตรฐาน สพร. (กติกาเดียวกับแดชบอร์ด: md-rules.js) */
+ const mdCard=(()=>{const M=window.GDMD;if(!M)return'';const rs=(p.resources||[]).filter(r=>r.state!=='deleted');const miss=M.MDS.filter(([k])=>M.mdHas(p,k,rs)===false),Q=M.mdQual(p,rs);
+  const opt=M.MDO.filter(([k])=>M.mdHas(p,k,rs)===false); /* ช่องข้อมูลสถิติแจ้งในข้อสังเกตแล้ว */const bad=miss.length||Q.some(q=>q.lv>1),g=!miss.length&&!Q.length;
+  const li=(c,t,d)=>`<li><i style="background:${c==='ok'?'var(--ok)':c==='bad'?'var(--bad)':c==='w'?'#d98a00':'#9aa7ab'}">${c==='ok'?'✓':c==='bad'?'✕':c==='w'?'!':'○'}</i><div>${esc(t)}${d?'<small>'+esc(d)+'</small>':''}</div></li>`;
+  return `<div class="vr"><div class="vh"><span class="bd" style="background:${g?'linear-gradient(135deg,#0b8a5a,#3fd49a)':bad?'linear-gradient(135deg,#c62f45,#ff7488)':'linear-gradient(135deg,#b86b00,#ffb547)'}">${g?'✓':'!'}</span><div><b>Metadata ตามมาตรฐาน สพร.</b><small>ส่วนหลัก ${M.MDS.length-miss.length}/${M.MDS.length} รายการ${Q.length?' · ข้อสังเกต '+Q.length+' เรื่อง':''}</small></div></div>
+   <ul>${miss.map(([k,l])=>li('bad','ยังไม่กรอก: '+l,'ช่องบังคับของมาตรฐาน · หน้า “แก้ไขข้อมูลเมตา”')).join('')}${Q.map(q=>li(q.lv>1?'bad':'w',q.t,q.f)).join('')}${g?li('ok','กรอกครบ 15 รายการ ไม่มีข้อสังเกต',''):''}${opt.length?li('i','ควรกรอกเพิ่ม: '+opt.map(x=>x[1]).join(', '),'ไม่บังคับ แต่ช่วยให้ผู้ใช้และระบบตรวจเข้าใจข้อมูลได้ถูกต้อง'):''}</ul>
+   ${miss.length||Q.length?`<p style="margin:10px 0 0"><a class="btn2" href="${CAT}/dataset/edit/${encodeURIComponent(p.name)}" target="_blank" rel="noopener">✏ แก้ Metadata บน Catalog ↗</a></p>`:''}</div>`})();
+ out.innerHTML=mdCard+res.map(o=>{const L2=[];const ok=(g,t,d)=>L2.push([g,t,d]);
   ok(o.api,o.api?'ขึ้นตารางข้อมูลแล้ว เป็น Data API':'ยังไม่เป็น Data API',o.api?(o.total||0).toLocaleString()+' แถว · '+(o.fields||[]).length+' คอลัมน์':/xls|pdf|doc|jpe?g|png/i.test(o.r.format||o.r.url)?'ไฟล์ '+(o.r.format||'')+' แปลงเป็นตารางไม่ได้ ให้บันทึกเป็น CSV UTF-8 แล้วแทนไฟล์':o.r.url_type!=='upload'?'ทรัพยากรนี้เป็นลิงก์ ไม่ใช่ไฟล์ที่อัปโหลด ให้อัปโหลดไฟล์ CSV แทน':'รอ 1–5 นาทีแล้วตรวจอีกครั้ง ถ้ายังไม่ขึ้นดูหัวข้อปัญหาที่พบบ่อย');
   if(o.api&&!o.yf)ok(0,'ไม่พบคอลัมน์ “ปี”','เพิ่มคอลัมน์ปีเพื่อให้ระบบนับปีได้');
   if(o.yrs){const need=[];for(let y=Y0;y<=CUR;y++)if(!o.yrs.has(y))need.push(y);ok(!need.length,need.length?'ปีในข้อมูลยังขาด '+need.join(', '):'มีข้อมูลครบปี '+Y0+'–'+CUR,[...o.yrs].sort().join(' · '));
@@ -2087,6 +2122,7 @@ document.querySelectorAll('.cvp').forEach(P=>{const V=P.querySelector('video'),C
   document.querySelectorAll('[data-cvp-open]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();P.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(play,500)}))}
  P.tabIndex=0;})})();
 </script>
+<script src="md-rules.js" defer></script>
 <script src="visitor.js" data-page="guide" defer></script>
 </body>
 </html>
