@@ -21,6 +21,10 @@ on:
         description: 'ดึงยอดเข้าชมและตรวจเนื้อข้อมูลใหม่ทันที (1 = ใช่)'
         required: false
         default: '0'
+      chain:
+        description: 'ระบบสั่งต่อเอง (ไม่ต้องกรอก)'
+        required: false
+        default: '0'
 
 permissions:
   contents: write
@@ -46,6 +50,8 @@ jobs:
       - name: เก็บข้อมูลและตรวจตามเกณฑ์ ทุกชั่วโมงต่อเนื่อง
         env:
           FORCE0: ${{ github.event.inputs.force }}
+          CHAIN: ${{ github.event.inputs.chain }}
+          EVENT: ${{ github.event_name }}
         run: |
           git config user.name  "nbl-data-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -55,32 +61,45 @@ jobs:
             i=$((i+1))
             # ดึงไฟล์ล่าสุดก่อนทุกครั้ง: ได้ค่าตั้งค่าจาก admin (data/config.json) และสคริปต์ที่อัปโหลดใหม่ทันที
             git pull --rebase --autostash -q || git rebase --abort || true
-            F=0; [ "$i" = "1" ] && F="${FORCE0:-0}"
-            echo "::group::รอบที่ $i · $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
-            if FORCE="$F" timeout 40m node scripts/collect.mjs; then RC=0; else RC=$?; echo "::warning::รอบที่ $i เก็บข้อมูลไม่สำเร็จ (code $RC) จะลองใหม่รอบหน้า"; fi
-            # สัญญาณชีพ (data/status.json): หน้าผู้ดูแลใช้เตือนเมื่อเก็บข้อมูลล้มเหลวติดกัน หรือระบบเงียบหาย
-            # บันทึกเมื่อสถานะเปลี่ยน หรือทุก 6 ชม. (ไม่ให้ commit ทุกชั่วโมง)
-            RC=$RC node -e "const fs=require('fs'),f='data/status.json';let s={};try{s=JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){}const now=Date.now(),ok=process.env.RC==='0',key=x=>JSON.stringify([x.fail||0,Math.floor((x.beat||0)/216e5)]);const before=key(s);s.beat=now;if(ok){s.ok=now;s.fail=0}else{s.fail=(s.fail||0)+1;s.err=now;s.code=+process.env.RC}if(before!==key(s)||!fs.existsSync(f))fs.writeFileSync(f,JSON.stringify(s))" || true
-            git add data
-            if git diff --cached --quiet; then
-              echo "ไม่มีข้อมูลเปลี่ยนแปลง"
-            else
-              git commit -q -m "data: อัปเดต $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
-              for t in 1 2 3 4; do
-                git pull --rebase --autostash -q && git push -q && break
-                git rebase --abort 2>/dev/null || true
-                sleep $(( t * 15 ))
-              done
+            # รอบที่ระบบสั่งต่อเอง/cron สำรอง: ถ้าตั้งไว้ห่างกว่า 1 ชม. และเพิ่งเก็บไป ให้รอเวลาแทน (กันเก็บซ้ำติดกันไม่หยุด)
+            SKIP=0
+            if [ "$i" = "1" ] && { [ "${CHAIN:-0}" = "1" ] || [ "$EVENT" = "schedule" ]; }; then
+              SKIP=$(node -e "try{const e=Math.max(1,+(require('./data/config.json').flow||{}).every||1),g=+require('./data/meta.json').generatedAt||0;console.log(e>1&&Date.now()-g<e*36e5-18e5?1:0)}catch(e){console.log(0)}")
             fi
-            echo "::endgroup::"
+            if [ "$SKIP" = "1" ]; then
+              echo "เพิ่งเก็บข้อมูลไป รอรอบตามเวลาที่ตั้งไว้"
+            else
+              F=0; [ "$i" = "1" ] && F="${FORCE0:-0}"
+              echo "::group::รอบที่ $i · $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+              if FORCE="$F" timeout 40m node scripts/collect.mjs; then RC=0; else RC=$?; echo "::warning::รอบที่ $i เก็บข้อมูลไม่สำเร็จ (code $RC) จะลองใหม่รอบหน้า"; fi
+              # สัญญาณชีพ (data/status.json): หน้าผู้ดูแลใช้เตือนเมื่อเก็บข้อมูลล้มเหลวติดกัน หรือระบบเงียบหาย
+              # บันทึกเมื่อสถานะเปลี่ยน หรือทุก 6 ชม. (ไม่ให้ commit ทุกชั่วโมง)
+              RC=$RC node -e "const fs=require('fs'),f='data/status.json';let s={};try{s=JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){}const now=Date.now(),ok=process.env.RC==='0',key=x=>JSON.stringify([x.fail||0,Math.floor((x.beat||0)/216e5)]);const before=key(s);s.beat=now;if(ok){s.ok=now;s.fail=0}else{s.fail=(s.fail||0)+1;s.err=now;s.code=+process.env.RC}if(before!==key(s)||!fs.existsSync(f))fs.writeFileSync(f,JSON.stringify(s))" || true
+              git add data
+              if git diff --cached --quiet; then
+                echo "ไม่มีข้อมูลเปลี่ยนแปลง"
+              else
+                git commit -q -m "data: อัปเดต $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M')"
+                for t in 1 2 3 4; do
+                  git pull --rebase --autostash -q && git push -q && break
+                  git rebase --abort 2>/dev/null || true
+                  sleep $(( t * 15 ))
+                done
+              fi
+              echo "::endgroup::"
+            fi
             # รอบถัดไปตามที่ผู้ดูแลตั้งไว้ (ทุก N ชั่วโมง นาทีที่ M) ค่าเริ่มต้น ทุก 1 ชม. นาทีที่ 7
             EVERY=$(node -e "try{const c=require('./data/config.json');console.log(Math.max(1,Math.round(+(c.flow&&c.flow.every)||1)))}catch(e){console.log(1)}")
             MIN=$(node -e "try{const c=require('./data/config.json');const m=+(c.flow&&c.flow.minute);console.log(m>=0&&m<60?Math.round(m):7)}catch(e){console.log(7)}")
+            # ชั่วโมงที่หารด้วย EVERY ลงตัว (เวลา UTC) ตรงกับเวลารอบถัดไปที่แสดงในคู่มือและหน้าผู้ดูแล
             NOW=$(date +%s)
-            NEXT=$(( (NOW/3600 + EVERY) * 3600 + MIN*60 ))
-            [ $(( NEXT - NOW )) -gt $(( EVERY*3600 )) ] && NEXT=$(( NEXT - 3600 ))
-            [ "$NEXT" -le "$NOW" ] && NEXT=$(( NEXT + 3600 ))
-            [ "$NEXT" -gt "$END" ] && break
+            NEXT=$(( NOW/3600*3600 + MIN*60 ))
+            while [ "$NEXT" -le "$NOW" ] || [ $(( NEXT/3600 % 24 % EVERY )) -ne 0 ]; do NEXT=$(( NEXT + 3600 )); done
+            if [ "$NEXT" -gt "$END" ]; then
+              # ยังไม่ถึงเวลา: รอให้หมดช่วงของรอบนี้ก่อนส่งต่อ (ไม่สั่งรอบใหม่ถี่ ๆ)
+              if [ "$SKIP" = "1" ]; then sleep $(( END - NOW )); fi
+              break
+            fi
             echo "รอบถัดไป $(TZ=Asia/Bangkok date -d @$NEXT '+%H:%M') น."
             sleep $(( NEXT - $(date +%s) ))
           done
@@ -89,4 +108,4 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run collect.yml --ref "${{ github.ref_name }}" -R "${{ github.repository }}" || echo "::warning::สั่งรอบถัดไปไม่สำเร็จ — cron สำรองจะเริ่มให้"
+        run: gh workflow run collect.yml -f chain=1 --ref "${{ github.ref_name }}" -R "${{ github.repository }}" || echo "::warning::สั่งรอบถัดไปไม่สำเร็จ — cron สำรองจะเริ่มให้"

@@ -955,6 +955,20 @@ body::after{opacity:.25}
  html{-webkit-text-size-adjust:100%}*{-webkit-tap-highlight-color:transparent}
  .pnav .wrap,.tbl-w,.tw{-webkit-overflow-scrolling:touch}
 }
+@media (max-width:640px){
+ .wrap{padding:0 14px}.top .wrap{gap:6px}.logos img{height:36px}.brand,.live #liveTx,.guideb span,#btnKiosk{display:none}
+ .live{padding:3px 6px;gap:6px}.ib.guideb{width:42px;padding:0;display:grid}.guideb img{margin:0}
+ .hero-l .scsw{display:flex;flex-wrap:wrap}.scsw .scl{width:100%}.scsw button{flex:1 1 100%}
+ .pi-t{min-width:0;flex-basis:100%}.gleg{flex-wrap:wrap;max-width:100%}
+ .pager .pg{flex-wrap:wrap}
+ .nbk{grid-template-columns:minmax(0,1fr)}.nbk>*,.page .panel{min-width:0;max-width:100%}.ph,#qDeep>div:first-child{flex-wrap:wrap}
+ .page select{max-width:100%}.page .kpi{min-width:0;overflow-wrap:anywhere}
+}
+@media screen and (max-width:640px){
+ #rep .rpage{padding:20px 14px;overflow-x:auto}#rep .rh{flex-wrap:wrap}#rep .rh>div{flex:1 1 100%!important;order:3}
+ #rep .rk{display:grid;grid-template-columns:1fr 1fr}#rep .rpage table{display:block;overflow-x:auto}
+}
+@media (max-width:340px){.live{display:none}}
 @media (hover:none){[class]:hover{transform:none}}
 
 .kscope{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-radius:12px;background:rgba(6,20,32,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);font-size:12.5px;color:rgba(230,244,250,.85);line-height:1.4}
@@ -1464,7 +1478,7 @@ function analyze(p){
   const missBack=req.filter(y=>!years.has(y));
   let c1=missBack.length===0;
   let c2=years.has(cur),curVia=c2?(rs.has(cur)?'file':meta.has(cur)?'meta':'data'):'';
-  if(!c2&&!CFG.strict&&upd===cur&&!meta.size&&!rs.size){c2=true;curVia='upd'} // ใช้วันที่ปรับปรุงแทนเฉพาะชุดที่ไม่ระบุปีของข้อมูลเลย (เช่น ข้อมูลระเบียน)
+  if(!c2&&!CFG.strict&&upd>=cur&&upd<=beYearOf(new Date(Date.now()+252e5).toISOString())&&!meta.size&&!rs.size){c2=true;curVia='upd'} // ใช้วันที่ปรับปรุงแทนเฉพาะชุดที่ไม่ระบุปีของข้อมูลเลย (เช่น ข้อมูลระเบียน)
   // formats
   let fmts=res.map(r=>normFmt(r.format));
   const declared=(Array.isArray(p.data_format)?p.data_format:[]).map(normFmt);
@@ -2035,7 +2049,7 @@ function renderAll(){PBL=null;PBK=null;loadDSP();buildAll();setTimeout(probeDS,1
 const cfgKey=()=>[CFG.cur,CFG.back,CFG.strict,CFG.xls,CFG.prov].join('|');
 async function loadSrc(k){
   if(k==='prov'){const [orgs,raw]=await Promise.all([fetchOrgs(),fetchAll('prov')]);S.store.prov={orgs,raw,ok:true,at:Date.now()}}
-  else{try{S.store.nat={orgs:[],raw:await fetchAll('nat'),ok:true,at:Date.now()}}catch(e){S.store.nat={orgs:[],raw:[],ok:false,err:e.message}}}
+  else{try{S.store.nat={orgs:[],raw:await fetchAll('nat'),ok:true,at:Date.now()}}catch(e){if(S.store.nat.ok)return;/* ล่มชั่วคราว → ใช้ข้อมูลชุดเดิมต่อ */S.store.nat={orgs:[],raw:[],ok:false,err:e.message}}}
   S.lightMap[k]={};S.store[k].raw.forEach(p=>S.lightMap[k][p.id]=lkey(p));
 }
 /* ---------- Snapshot from GitHub Actions collector (data/*.json) ---------- */
@@ -2074,7 +2088,7 @@ async function lightCheck(){
   try{setLive('sync','ตรวจการเปลี่ยนแปลง…');const ch=[];
     for(const k of ['prov','nat']){let m;try{m=await fetchLight(k)}catch(e){if(k==='prov')throw e;continue}const old=S.lightMap[k]||{};
       let c=Object.keys(m).length!==Object.keys(old).length;if(!c)for(const id in m)if(old[id]!==m[id]){c=true;break}if(c)ch.push(k)}
-    try{const [hs,ev]=await Promise.all([Promise.resolve(null),gj('events.json')]);if(Array.isArray(hs)){S.shist=hs}if(Array.isArray(ev)){const before=(S.sevents||[]).length;S.sevents=ev;if(before&&ev.length>before)serverEventsSince()}}catch(e){}
+    try{const [hs,ev]=await Promise.all([Promise.resolve(null),gj('events.json')]);if(Array.isArray(hs)){S.shist=hs}if(Array.isArray(ev)){const before=(S.sevents||[]).length;S.sevents=ev;if(before)serverEventsSince()}}catch(e){}
     if(ch.length)await fullSync(false,ch);else{S.lastSync=new Date();$('#lastSync').textContent=thTime(S.lastSync);setLive('','LIVE')}}
   catch(e){setLive('err','ขาดการเชื่อมต่อ');if(!S._errShown){S._errShown=true;pushEvent('err','เชื่อมต่อ GD Catalog ไม่ได้',e.message+' · จะลองใหม่อัตโนมัติ')}}
   finally{S.busy=false;S.nextAt=Date.now()+CFG.poll*60000;if(document.querySelector('.live:not(.err)'))S._errShown=false}
@@ -2140,7 +2154,7 @@ function bind(){
   if(r){st.hidden=false;const tk=()=>{const ms=end(r.due)-Date.now(),A=Math.abs(ms);st.classList.toggle('x',ms<0);st.innerHTML=`<span>⏰ กำหนดส่ง${esc(r.name?' '+r.name:'')}: <b>${thD(r.due)}</b></span><span class="cdx">${ms<0?'เลยกำหนด':'เหลือ'} <span>${Math.floor(A/864e5)} วัน</span><span>${pd(Math.floor(A%864e5/36e5))}:${pd(Math.floor(A%36e5/6e4))}:${pd(Math.floor(A%6e4/1e3))}</span></span><a href="guide.html#fill" target="_blank" rel="noopener">✨ ตัวช่วยกรอกปีใหม่ →</a>`};tk();setInterval(tk,1000)}
   if(c.exempt&&Object.keys(c.exempt).length){S.exempt=c.exempt;try{if(S.store.prov.ok){applyScope();renderAll()}}catch(e){}}
   {const v=Object.assign({scope:'prov',src:'prov'},c.view||{});LS.set('gdhm.view',v);let ch=false;if(SES.prov==null&&CFG.prov!==(v.scope!=='all')){CFG.prov=v.scope!=='all';ch=true}if(!SES.src&&S.src!==v.src&&(v.src!=='nat'||S.store.nat.ok)){S.src=v.src;ch=true}if(ch)try{if(S.store.prov.ok){applyScope();renderAll()}}catch(e){}}
-  const t=Object.assign({},c.target||{});if(t.auto!==false)t.year=DEF.cur;if(+t.year>2500&&LS.get('gdhm.admy',0)!==+t.year+'/'+(+t.back||5)){LS.set('gdhm.admy',+t.year+'/'+(+t.back||5));if(CFG.cur!==+t.year||CFG.back!==(+t.back||5)){CFG.cur=+t.year;CFG.back=+t.back||5;LS.set('gdhm.cfg',CFG);try{applyScope();renderAll()}catch(e){}}}
+  const t=Object.assign({},c.target||{});if(t.auto!==false)t.year=DEF.cur;const au=t.auto!==false,ak=+t.year+'/'+(+t.back||5)+(au?'':'/fix');if(+t.year>2500&&LS.get('gdhm.admy',0)!==ak){LS.set('gdhm.admy',ak);if(CFG.cur!==+t.year||CFG.back!==(+t.back||5)||(CFG.fyAuto!==false)!==au){CFG.fyAuto=au;CFG.cur=+t.year;CFG.back=+t.back||5;LS.set('gdhm.cfg',CFG);try{applyScope();renderAll()}catch(e){}}}
  }).catch(()=>{})})();
 
 /* ---------- system health (GitHub Actions) ---------- */
@@ -2293,7 +2307,7 @@ function openReport(name){const o=S.byOrg[name];if(!o||!o.n){toast({type:'err',t
   $('#rpX').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);closeReport()};$('#rpPrint').onclick=()=>window.print();$('#rpLink').onclick=()=>copyLink(name);
 }
 function closeReport(){$('#rep').classList.remove('on');document.body.classList.remove('rep-on')}
-function routeHash(){const pm=location.hash.match(/^#p-([a-z]+)$/);if(pm){closeReport();setPage(pm[1],true);return}const m=location.hash.match(/^#org-(.+)$/);if(m){const n=decodeURIComponent(m[1]);if(S.src==='nat'&&!S.byOrg[n]&&S.store.prov.ok){S.src='prov';applyScope();renderAll()}openReport(n)}else closeReport()}
+function routeHash(){const pm=location.hash.match(/^#p-([a-z]+)$/);if(pm){closeReport();setPage(pm[1],true);return}const m=location.hash.match(/^#org-(.+)$/);if(m){let n=m[1];try{n=decodeURIComponent(n)}catch(e){}if(S.src==='nat'&&!S.byOrg[n]&&S.store.prov.ok){S.src='prov';applyScope();renderAll()}openReport(n)}else closeReport()}
 
 /* ---------- Kiosk / presentation mode ---------- */
 let kT=null,kI=0,kStart=0;const KDUR=20000;
@@ -2342,8 +2356,8 @@ function spotlight(e,count,k){if(spotBusy)return;spotBusy=true;const [type,t,d,i
    ${ds?`<div class="meta">${ds.fmts.map(f=>`<span class="ft st${starOf(f)}">${esc(f)}</span>`).join('')}<span class="sc ${ds.status}">${ST_TX[ds.status]}</span></div>`:''}
    <small>${count>1?'และอีก '+(count-1)+' รายการ · ':''}คลิกเพื่อดูรายละเอียด · ปิดอัตโนมัติใน 6 วินาที</small>`;
   sp.classList.add('on');burst(isNew?['#22d3ee','#8b5cf6','#ffffff']:['#fbbf24','#f59e0b','#ffffff']);if(CFG.sound){beep('up');setTimeout(()=>beep('new'),160)}
-  const close=()=>{sp.classList.remove('on');spotBusy=false;sp.onclick=null};
-  sp.onclick=()=>{close();if(id)openDs(id)};setTimeout(close,6000);
+  let tm=0;const close=()=>{clearTimeout(tm);sp.classList.remove('on');spotBusy=false;sp.onclick=null};
+  sp.onclick=()=>{close();if(id)openDs(id)};tm=setTimeout(close,6000);
 }
 function burst(cols){const cv=$('#spotfx'),x=cv.getContext('2d');const W=cv.width=innerWidth,H=cv.height=innerHeight;const P=[];
   for(let i=0;i<160;i++){const a=Math.random()*Math.PI*2,v=3+Math.random()*9;P.push({x:W/2,y:H/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1+Math.random()*3,c:cols[i%cols.length],l:1})}
@@ -2438,7 +2452,7 @@ function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.s
   document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)setPage(g.dataset.go)});
   $('#btnTheme').onclick=()=>setTheme(isLight()?'dark':'light');
   $('#btnKiosk').onclick=()=>document.body.classList.contains('kiosk')?kioskOff():kioskOn();$('#kExit').onclick=kioskOff;
-  document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;if(e.key==='k'||e.key==='K'||e.key==='f'&&!e.ctrlKey&&!e.metaKey)document.body.classList.contains('kiosk')?kioskOff():kioskOn();if(e.key==='Escape'){kioskOff();if($('#rep').classList.contains('on')){history.replaceState(null,'',location.pathname+location.search);closeReport()}}});
+  document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;if(/^[kKf]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!document.querySelector('.vg'))document.body.classList.contains('kiosk')?kioskOff():kioskOn();if(e.key==='Escape'){kioskOff();if($('#rep').classList.contains('on')){history.replaceState(null,'',location.pathname+location.search);closeReport()}}});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)kioskOff()});
   addEventListener('hashchange',routeHash);
   renderPbiSum();

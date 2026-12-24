@@ -224,7 +224,7 @@ footer b{color:#fff;font-family:Kanit}
 #qr{background:#fff;padding:12px;border-radius:18px;box-shadow:var(--shadow);width:184px;height:184px}
 #qr svg{display:block;width:160px;height:160px}
 @media(max-width:900px){.hgrid,.tool{grid-template-columns:1fr}.hv{min-height:330px}.qs{grid-template-columns:1fr}.mk{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.hv{display:none}.share{grid-template-columns:1fr;justify-items:start}.topbar .brand span{display:none}}
+@media(max-width:600px){.hv{display:none}.share{grid-template-columns:1fr;justify-items:start}.topbar .brand span{display:none}.topbar #thIc{display:inline-flex!important}}
 @media(prefers-reduced-motion:reduce){.hv .gl{animation:none}.rv{opacity:1;transform:none;transition:none}}
 
 
@@ -1579,7 +1579,7 @@ const paintTL=()=>{const el=$('#tl');if(!el)return;const r=activeRound();
  const X=t=>3+(t-t0)*94/sp;
  el.innerHTML=`<div class="ax"><i style="width:${X(Math.min(now,t1))}%;--h:${Math.round(M.filter(m=>m.t<=now).length*100/M.length)}%"></i></div>`+M.map((m,i)=>`<div class="ms${m.t<=now?' past':''}${i%2?' up':''}${m.due?' dueM':''}" style="left:${X(m.t)}%;--c:${m.c}"><span class="pt"></span><span class="lb"><b>${esc(m.b)}</b>${esc(m.s)}</span></div>`).join('')+`<div class="now" style="left:${X(now)}%"><span>วันนี้</span></div>`};
 /* pipeline live */
-const nextRun=()=>{const f=CFG.flow||{},ev=Math.max(1,+f.every||1),mi=+f.minute||7,d=new Date();d.setUTCSeconds(0,0);
+const nextRun=()=>{const f=CFG.flow||{},ev=Math.max(1,+f.every||1),mi=f.minute!=null&&f.minute!==''&&+f.minute>=0&&+f.minute<60?+f.minute:7,d=new Date();d.setUTCSeconds(0,0);
  for(let i=0;i<24*8;i++){const c=new Date(d.getTime()+i*36e5);c.setUTCMinutes(mi);if(c.getUTCHours()%ev===0&&c.getTime()>Date.now())return c.getTime()}return Date.now()+36e5};
 let pT=null;
 const paintPipe=()=>{if(!$('#pipe'))return;const f=CFG.flow||{};const ev=Math.max(1,+f.every||1);
@@ -1593,7 +1593,7 @@ const YRX=/(?<!(?:ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|�
 const shiftYears=dy=>{if(!dy||shiftYears.done===dy)return;const prev=shiftYears.done||0;const k=dy-prev;shiftYears.done=dy;const SEEN=shiftYears.seen||(shiftYears.seen=new WeakMap());const sh=(n,kk)=>{if(SEEN.get(n)===n.nodeValue)return;const v=n.nodeValue.replace(YRX,(m,a,y)=>a+(+y+kk));SEEN.set(n,v);if(v!==n.nodeValue)n.nodeValue=v};const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('script,style,textarea,input,[data-noy]')?2:/25[5-7]\d/.test(n.nodeValue)?1:2});const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>{SEEN.delete(n);sh(n,k)});/* วิดีโอสาธิตพิมพ์ปีระหว่างเล่น: เลื่อนปีตามด้วย */if(!shiftYears.mo){shiftYears.mo=new MutationObserver(ms=>{const d=shiftYears.done;if(!d)return;ms.forEach(m=>{const tx=[];if(m.type==='characterData')tx.push(m.target);m.addedNodes&&m.addedNodes.forEach(a=>{if(a.nodeType===3)tx.push(a);else if(a.nodeType===1){const w2=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);while(w2.nextNode())tx.push(w2.currentNode)}});tx.forEach(n=>{if(/25[5-7]\d/.test(n.nodeValue))sh(n,d)})})});document.querySelectorAll('.vp').forEach(v=>shiftYears.mo.observe(v,{subtree:true,childList:true,characterData:true}))}};
 const autoRounds=(R,cur)=>{R=(R||[]).filter(Boolean).slice();if(!cur||R.some(r=>+r.year===+cur))return R;const prev=R.filter(r=>r.due&&+r.year<cur).sort((a,b)=>b.year-a.year)[0];R.push({id:'auto'+cur,name:'ข้อมูลปี '+cur,year:+cur,open:(cur-543)+'-10-01',due:prev?(+prev.due.slice(0,4)+(cur-prev.year))+prev.due.slice(4):'',remind:(prev&&prev.remind)||[14,7,3,1],report:'',note:'สร้างอัตโนมัติเมื่อขึ้นปีงบประมาณใหม่',on:true,auto:true});return R};
 const applyCfg=()=>{const T=CFG.target||{};CUR=T.auto!==false?FYC():(+T.year||FYC());shiftYears(CUR-2569);CFG.rounds=autoRounds(CFG.rounds,CUR);Y0=CUR-(+(CFG.target&&CFG.target.back)||5);paintAnn();paintDue();paintTL();paintPipe();paintContact();if(DATA&&$('#org').value)showOrg($('#org').value)};
-fetch((onPages?'':DASH)+'data/config.json?v='+Math.floor(Date.now()/6e4),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{CFG=merge(JSON.parse(JSON.stringify(CFG0)),j);applyCfg()}).catch(()=>applyCfg());
+const cfgReady=fetch((onPages?'':DASH)+'data/config.json?v='+Math.floor(Date.now()/6e4),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{CFG=merge(JSON.parse(JSON.stringify(CFG0)),j);applyCfg()}).catch(()=>applyCfg());
 
 /* ================= JSONP to Catalog ================= */
 let jpN=0;
@@ -1809,7 +1809,7 @@ addEventListener('hashchange',hashOrg);
 /* shared: load the dashboard's CORE analyzer (same rules as index.html / collect.mjs) */
 const loadCore=async(base,tgt,exm)=>{const h=await fetch(base+'index.html',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject(new Error('index')));
  const m=h.match(/\/\*CORE-START\*\/([\s\S]*?)\/\*CORE-END\*\//),dm=h.match(/const DEF=(\{[^;]*\});/);if(!m||!dm)throw new Error('core');
- const CF=Object.assign({},Function('return '+dm[1])());if(tgt){if(+tgt.year>2500)CF.cur=+tgt.year;if(+tgt.back>0)CF.back=+tgt.back}CF.prov=false;
+ const CF=Object.assign({},Function('return '+dm[1])());if(tgt){if(tgt.auto===false&&+tgt.year>2500)CF.cur=+tgt.year;if(+tgt.back>0)CF.back=+tgt.back}CF.prov=false;
  const S={orgs:{},store:{prov:{orgs:[],raw:[],ok:false},nat:{orgs:[],raw:[],ok:false}},deep:{}};if(exm)S.exempt=exm;
  const C=Function('CFG','S',m[1]+'\nreturn {analyze,scoped,MDF:typeof MDF!=="undefined"?MDF:[]};')(CF,S);
  const run=(prov,deep,exm)=>{if(exm)S.exempt=exm;S.store.prov=Object.assign({ok:true},prov);S.deep=deep||{};const sc=C.scoped('prov');S.orgs=sc.orgs;return sc.raw.map(C.analyze)};
@@ -1826,7 +1826,7 @@ const qIssues=(d,label)=>{const L=[];
  return L};
 /* ================= mine: extra quality checks ================= */
 let QC=null,QD=null;
-const qcReady=(async()=>{try{QC=await loadCore(onPages?'':DASH,(CFG&&CFG.target)||null,(CFG&&CFG.exempt)||null);
+const qcReady=(async()=>{try{await cfgReady;QC=await loadCore(onPages?'':DASH,(CFG&&CFG.target)||null,(CFG&&CFG.exempt)||null);
  let n=0;while(!DATA&&n++<80)await new Promise(r=>setTimeout(r,250));if(!DATA)return;
  const deep=await fetch((onPages?'':DASH)+'data/deep.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():{}).catch(()=>({}));
  QD=QC.run(DATA,deep&&deep.map?deep.map:deep,(CFG&&CFG.exempt)||null);const ov=$('#org')&&$('#org').value;if(ov&&!$('#mout .qbx'))showOrg(ov)}catch(e){QC=null}})();

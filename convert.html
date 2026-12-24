@@ -322,7 +322,7 @@ const clean=v=>String(v??'').replace(/[\u00A0\u200B\u2007\u202F\u3000]/g,' ').re
 const leadOf=v=>{const m=String(v??'').replace(/\t/g,'    ').match(/^[\s\u00A0\u3000]*/);return m?m[0].length:0};
 const toBE=y=>{y=+y;return y<2400?y+543:y};
 const SEX=/^(ชาย|หญิง|รวม|ทั้งหมด|ทั้งสิ้น|male|female|total|men|women)$/i;
-const TOT=/^(รวม|รวมทั้งสิ้น|รวมทั้งหมด|ยอดรวม|ทั้งหมด|ทั้งสิ้น|total|grand total|รวมทั้งจังหวัด|รวมทั้งประเทศ|ทั่วราชอาณาจักร|whole kingdom)\b/i;
+const TOT=/^(รวม|รวมทั้งสิ้น|รวมทั้งหมด|ยอดรวม|ทั้งหมด|ทั้งสิ้น|total|grand total|รวมทั้งจังหวัด|รวมทั้งประเทศ|ทั่วราชอาณาจักร|whole kingdom)(?![ก-๙a-z])/i;
 const FOOT=/^(ที่มา|แหล่งที่มา|หมายเหตุ|source|sources|note|notes|หมายเหต|\*|ข้อมูล\s*ณ|จัดทำโดย|ปรับปรุงล่าสุด|remark)/i;
 const NA=/^(-+|–|—|\.+|n\.?\/?a\.?|na|ไม่มีข้อมูล|ไม่มี|x|…)$/i;
 const UNITRX=/(บาท|baht|คน|person|ราย|ไร่|rai|ครัวเรือน|household|ร้อยละ|percent|%|ตัน|ton|กิโล|กก\.|ลิตร|litre|liter|หลัง|แห่ง|ล้าน|million|thousand|พัน|หน่วย|unit|คัน|ตัว|ครั้ง|เมตร|กม\.|km|usd|ดอลลาร์)/i;

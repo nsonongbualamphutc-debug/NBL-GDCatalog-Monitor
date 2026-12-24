@@ -817,7 +817,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 /* shared: load the dashboard's CORE analyzer (same rules as index.html / collect.mjs) */
 const loadCore=async(base,tgt,exm)=>{const h=await fetch(base+'index.html',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject(new Error('index')));
  const m=h.match(/\/\*CORE-START\*\/([\s\S]*?)\/\*CORE-END\*\//),dm=h.match(/const DEF=(\{[^;]*\});/);if(!m||!dm)throw new Error('core');
- const CF=Object.assign({},Function('return '+dm[1])());if(tgt){if(+tgt.year>2500)CF.cur=+tgt.year;if(+tgt.back>0)CF.back=+tgt.back}CF.prov=true;
+ const CF=Object.assign({},Function('return '+dm[1])());if(tgt){if(tgt.auto===false&&+tgt.year>2500)CF.cur=+tgt.year;if(+tgt.back>0)CF.back=+tgt.back}CF.prov=true;
  const S={orgs:{},store:{prov:{orgs:[],raw:[],ok:false},nat:{orgs:[],raw:[],ok:false}},deep:{}};if(exm)S.exempt=exm;
  const C=Function('CFG','S',m[1]+'\nreturn {analyze,scoped,MDF:typeof MDF!=="undefined"?MDF:[],MDL:typeof MDL!=="undefined"?MDL:null};')(CF,S);
  const run=(prov,deep,exm)=>{if(exm)S.exempt=exm;S.store.prov=Object.assign({ok:true},prov);S.deep=deep||{};const sc=C.scoped('prov');S.orgs=sc.orgs;return sc.raw.map(C.analyze)};

@@ -54,6 +54,8 @@ async function searchAll(k) {
     const r = await get(API(k) + 'package_search?rows=1000&start=' + start + fq + '&sort=metadata_created%20desc');
     count = r.count; out = out.concat(r.results); start += 1000; if (!r.results.length) break;
   }
+  // Catalog ตอบว่างหรือไม่ครบ → ถือว่ารอบนี้ล้มเหลว (กันบันทึกว่าชุดข้อมูลถูกลบทั้งหมด)
+  if (!out.length || out.length < count) throw new Error(`${k}: ได้ข้อมูลไม่ครบ ${out.length}/${count}`);
   return out;
 }
 
@@ -206,7 +208,9 @@ if (FORCE || NOW - (pbic.updatedAt || 0) > 3 * 3600e3 - 300e3) {
     catch (e) { return { e: /404|not found|API error/i.test(e.message) ? 'gone' : 'err' }; }
   });
   const map = {}; uniq.forEach(([, rid], i) => { if (!out[i]) return; const o = out[i], prev = (pbic.map || {})[rid] || {};
-    if (o.t != null) o.tc = prev.t != null && prev.t !== o.t ? NOW : (prev.tc || 0); map[rid] = o; });
+    if (o.t != null) o.tc = prev.t != null && prev.t !== o.t ? NOW : (prev.tc || 0);
+    else if (o.e === 'err') { if (prev.t != null) o.t = prev.t; o.tc = prev.tc || 0; } // เชื่อมต่อไม่ได้ชั่วคราว → เก็บค่าเดิมไว้เทียบรอบหน้า
+    map[rid] = o; });
   pbic = { updatedAt: NOW, map };
   await writeJSON('pbi_check.json', pbic);
 }
