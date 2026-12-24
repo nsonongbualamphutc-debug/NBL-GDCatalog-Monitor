@@ -1,6 +1,6 @@
 /* ระบบลงทะเบียนผู้เข้าชม · GD Catalog Monitor หนองบัวลำภู
  * © 2569 สำนักงานสถิติจังหวัดหนองบัวลำภู
- * <script src="visitor.js" data-page="index" data-gate="1" defer></script>
+ * <script src="assets/js/visitor.js" data-page="index" data-gate="1" defer></script>
  *   data-gate="1" = แสดงแบบฟอร์มก่อนเข้าชม (หน้าแดชบอร์ด)
  *   ไม่ใส่ data-gate = บันทึกการเข้าชมเงียบ ๆ เฉพาะเครื่องที่เคยกรอกแล้ว (คู่มือ / ตัวแปลง)
  * เก็บเฉพาะข้อมูลหน่วยงาน ไม่เก็บชื่อบุคคล
@@ -103,7 +103,7 @@
 .vg-big:focus:not(:focus-visible){outline:none}
 .vg-c{position:relative;width:100%;max-width:600px;margin:auto 0;background:#fff;color:#0f1b33;border-radius:26px;box-shadow:0 40px 90px -30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.4);overflow:hidden;animation:vgUp .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes vgUp{from{transform:translateY(18px) scale(.98);opacity:0}}
-.vg-h{position:relative;display:flex;gap:14px;align-items:center;padding:22px 24px 20px;color:#fff;background:#07203a url(assets/promo-guide.webp) right center/cover no-repeat}
+.vg-h{position:relative;display:flex;gap:14px;align-items:center;padding:22px 24px 20px;color:#fff;background:#07203a url(assets/dashboard/backgrounds/promo-guide.webp) right center/cover no-repeat}
 .vg-h::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,22,44,.95) 30%,rgba(5,22,44,.55))}
 .vg-h>*{position:relative}
 .vg-h img{width:58px;height:58px;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
@@ -167,7 +167,7 @@
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'vgT');
     el.innerHTML = `<div class="vg-c">
  ${edit ? '<button class="vg-x" type="button" aria-label="ปิด">✕</button>' : ''}
- <div class="vg-h"><img src="assets/app-192.png" alt=""><div><small>ศูนย์ตรวจสถานะข้อมูล GD Catalog · จ.หนองบัวลำภู</small><h2 id="vgT">${edit ? 'แก้ไขข้อมูลผู้เข้าชม' : 'ยินดีต้อนรับ'}</h2><p>กรุณากรอกให้ครบ 3 ข้อก่อนเข้าชม ใช้เวลาไม่ถึง 10 วินาที</p></div></div>
+ <div class="vg-h"><img src="assets/dashboard/icons/app-192.png" alt=""><div><small>ศูนย์ตรวจสถานะข้อมูล GD Catalog · จ.หนองบัวลำภู</small><h2 id="vgT">${edit ? 'แก้ไขข้อมูลผู้เข้าชม' : 'ยินดีต้อนรับ'}</h2><p>กรุณากรอกให้ครบ 3 ข้อก่อนเข้าชม ใช้เวลาไม่ถึง 10 วินาที</p></div></div>
  <form class="vg-b" novalidate>
   <div class="vg-s" data-s="1"><p class="vg-q"><i>1</i>หน่วยงานของท่านอยู่ในจังหวัดหนองบัวลำภูหรือไม่</p>
    <div class="vg-2">

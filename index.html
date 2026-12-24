@@ -8,19 +8,19 @@
 <!-- © 2569 สำนักงานสถิติจังหวัดหนองบัวลำภู · จัดทำและพัฒนาโดยสำนักงานสถิติจังหวัดหนองบัวลำภู -->
 <title>ศูนย์ตรวจสถานะข้อมูล GD Catalog จังหวัดหนองบัวลำภู</title>
 <meta name="description" content="แดชบอร์ดตรวจสถานะชุดข้อมูลบนระบบบัญชีข้อมูลจังหวัดหนองบัวลำภู แบบเรียลไทม์">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/app-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="assets/app-192.png">
-<link rel="apple-touch-icon" href="assets/app-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/dashboard/icons/app-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/dashboard/icons/app-192.png">
+<link rel="apple-touch-icon" href="assets/dashboard/icons/app-180.png">
 <meta name="theme-color" content="#0b1530">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ศูนย์ตรวจสถานะข้อมูล GD Catalog จังหวัดหนองบัวลำภู">
 <meta property="og:description" content="ตรวจสถานะชุดข้อมูลบนบัญชีข้อมูลจังหวัดหนองบัวลำภูอัตโนมัติทุกชั่วโมง ตามปีงบประมาณ · สำนักงานสถิติจังหวัดหนองบัวลำภู">
 <meta property="og:url" content="https://nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/">
-<meta property="og:image" content="https://nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/assets/og-monitor.jpg">
+<meta property="og:image" content="https://nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/assets/dashboard/og-monitor.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="th_TH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/assets/og-monitor.jpg">
+<meta name="twitter:image" content="https://nsonongbualamphutc-debug.github.io/NBL-GDCatalog-Monitor/assets/dashboard/og-monitor.jpg">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("gdhm.theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -738,8 +738,8 @@ footer b{color:var(--tx2)}
 
 /* ================= V3 VISUAL LAYER ================= */
 /* background art */
-body::before{background:linear-gradient(180deg,rgba(4,9,20,.25),rgba(4,9,20,.62)),url(assets/bg-dark.webp) center bottom/cover no-repeat,#040914}
-[data-theme=light] body::before{background:linear-gradient(180deg,rgba(242,245,250,.05),rgba(242,245,250,.35)),url(assets/bg-light.webp) center bottom/cover no-repeat,#f2f5fa}
+body::before{background:linear-gradient(180deg,rgba(4,9,20,.25),rgba(4,9,20,.62)),url(assets/dashboard/backgrounds/bg-dark.webp) center bottom/cover no-repeat,#040914}
+[data-theme=light] body::before{background:linear-gradient(180deg,rgba(242,245,250,.05),rgba(242,245,250,.35)),url(assets/dashboard/backgrounds/bg-light.webp) center bottom/cover no-repeat,#f2f5fa}
 body::after{opacity:.25}
 /* compact header */
 .top .wrap{height:64px;gap:12px}
@@ -757,7 +757,7 @@ body::after{opacity:.25}
 @media (max-width:900px){.pnav .wrap{display:flex;overflow-x:auto}.pnav button{flex:none}}
 /* cinematic hero */
 .hero{grid-template-columns:1fr!important}
-.hero-l{position:relative;min-height:440px;padding:32px 36px;background:#06101f url(assets/hero.webp) right 30%/cover no-repeat;border:1px solid rgba(255,255,255,.14);color:#e8f1ff;box-shadow:0 30px 70px -30px rgba(3,10,30,.75)}
+.hero-l{position:relative;min-height:440px;padding:32px 36px;background:#06101f url(assets/dashboard/backgrounds/hero.webp) right 30%/cover no-repeat;border:1px solid rgba(255,255,255,.14);color:#e8f1ff;box-shadow:0 30px 70px -30px rgba(3,10,30,.75)}
 .hero-l::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(3,8,20,.95) 0%,rgba(3,8,20,.86) 36%,rgba(3,8,20,.45) 58%,rgba(3,8,20,0) 78%),linear-gradient(0deg,rgba(3,8,20,.55),transparent 40%);pointer-events:none;z-index:0}
 .hero-l>*{position:relative;z-index:1;max-width:min(780px,60%)}
 .hero-l h2{font-size:42px;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.4)}
@@ -870,14 +870,14 @@ body::after{opacity:.25}
 .bigtxt{right:4%!important;top:12%!important;z-index:0}
 .bigtxt span{-webkit-text-stroke:1.8px rgba(255,255,255,.85)!important;color:rgba(255,255,255,.12)!important}
 .ly{position:absolute;left:-3%;right:-3%;background-repeat:no-repeat;pointer-events:none;will-change:transform}
-.ly-hills{bottom:15%;height:52%;background-image:url(assets/layer-hills.webp);background-size:auto 100%;background-position:right bottom;opacity:.95;animation:riseIn 1.4s cubic-bezier(.2,.8,.2,1) .2s both;filter:saturate(1.1)}
-.ly-lm{bottom:3%;height:52%;background-image:url(assets/layer-landmarks.webp);background-size:auto 100%;background-position:right bottom;animation:riseIn 1.4s cubic-bezier(.2,.8,.2,1) .5s both;filter:drop-shadow(0 -6px 18px rgba(255,200,120,.25))}
+.ly-hills{bottom:15%;height:52%;background-image:url(assets/dashboard/backgrounds/layer-hills.webp);background-size:auto 100%;background-position:right bottom;opacity:.95;animation:riseIn 1.4s cubic-bezier(.2,.8,.2,1) .2s both;filter:saturate(1.1)}
+.ly-lm{bottom:3%;height:52%;background-image:url(assets/dashboard/backgrounds/layer-landmarks.webp);background-size:auto 100%;background-position:right bottom;animation:riseIn 1.4s cubic-bezier(.2,.8,.2,1) .5s both;filter:drop-shadow(0 -6px 18px rgba(255,200,120,.25))}
 @keyframes riseIn{from{opacity:0;transform:translateY(70px)}}
-.hero-l>.holo{right:calc(8% - 120px);bottom:-3%;width:480px;height:186px;z-index:2!important;background:url(assets/layer-holo.webp) center/contain no-repeat;max-width:none;animation:holoP 3.2s ease-in-out infinite,riseIn 1.2s .9s both;mix-blend-mode:screen;pointer-events:none}
+.hero-l>.holo{right:calc(8% - 120px);bottom:-3%;width:480px;height:186px;z-index:2!important;background:url(assets/dashboard/backgrounds/layer-holo.webp) center/contain no-repeat;max-width:none;animation:holoP 3.2s ease-in-out infinite,riseIn 1.2s .9s both;mix-blend-mode:screen;pointer-events:none}
 @keyframes holoP{50%{filter:brightness(1.35) hue-rotate(15deg);transform:scale(1.04)}}
 .hero-l>.statue{right:8%!important;bottom:6%!important;height:84%!important;animation:statueIn 1.6s cubic-bezier(.2,.8,.2,1) .8s both!important}
 .hero-l>.halo{right:calc(8% - 170px)!important;bottom:4%!important;width:580px!important;height:580px!important}
-.hero-l>.lotus{position:absolute;left:-2%;right:-2%;bottom:-5%;height:30%;z-index:2!important;max-width:none;background:url(assets/layer-lotus.webp) center bottom/auto 100% repeat-x;transform-origin:bottom center;animation:sway 7s ease-in-out infinite,riseIn 1.2s 1.1s both;pointer-events:none;filter:drop-shadow(0 -4px 12px rgba(0,0,0,.25))}
+.hero-l>.lotus{position:absolute;left:-2%;right:-2%;bottom:-5%;height:30%;z-index:2!important;max-width:none;background:url(assets/dashboard/backgrounds/layer-lotus.webp) center bottom/auto 100% repeat-x;transform-origin:bottom center;animation:sway 7s ease-in-out infinite,riseIn 1.2s 1.1s both;pointer-events:none;filter:drop-shadow(0 -4px 12px rgba(0,0,0,.25))}
 @keyframes sway{0%,100%{transform:skewX(0) translateY(0)}50%{transform:skewX(-1.2deg) translateY(-4px)}}
 .hero-l>.dbadges{right:calc(8% + 250px)!important;bottom:auto!important;top:96px;z-index:3!important}
 .hero-l>.pcard{position:absolute;max-width:none;top:20px;right:20px;width:250px;z-index:4!important;border-radius:16px;overflow:hidden;background:rgba(3,10,26,.55);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px);box-shadow:0 16px 40px -14px rgba(0,0,0,.6);animation:popIn .9s cubic-bezier(.2,.9,.3,1.3) 1.4s both}
@@ -1042,7 +1042,7 @@ body::after{opacity:.25}
   </div>
 </header>
 <div class="rstrip" id="rstrip" hidden></div>
-<nav class="pnav" id="pnav"><div class="wrap"><button data-pg="overview"><span class="pn-i"><img src="assets/nav-overview.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>1</em>ภาพรวม</b><small>สรุป & สิ่งที่ต้องแก้</small></span></button><button data-pg="issues"><span class="pn-i"><img src="assets/nav-issues.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>2</em>ตามประเด็น</b><small>8 ประเด็นเชิงพื้นที่</small></span></button><button data-pg="agency"><span class="pn-i"><img src="assets/nav-agency.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>3</em>ตามหน่วยงาน</b><small>คะแนน & ความสอดคล้อง</small></span></button><button data-pg="quality"><span class="pn-i"><img src="assets/nav-quality.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>4</em>คุณภาพข้อมูล</b><small>ปี · ไฟล์ · Metadata</small></span></button><button data-pg="activity"><span class="pn-i"><img src="assets/nav-activity.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>5</em>ความเคลื่อนไหว</b><small>นำเข้า · ประวัติ · เข้าชม</small></span></button><button data-pg="table"><span class="pn-i"><img src="assets/nav-table.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>6</em>ตรวจรายชุด</b><small>ค้นหา & สิ่งที่ต้องแก้</small></span></button></div></nav>
+<nav class="pnav" id="pnav"><div class="wrap"><button data-pg="overview"><span class="pn-i"><img src="assets/dashboard/icons/nav-overview.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>1</em>ภาพรวม</b><small>สรุป & สิ่งที่ต้องแก้</small></span></button><button data-pg="issues"><span class="pn-i"><img src="assets/dashboard/icons/nav-issues.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>2</em>ตามประเด็น</b><small>8 ประเด็นเชิงพื้นที่</small></span></button><button data-pg="agency"><span class="pn-i"><img src="assets/dashboard/icons/nav-agency.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>3</em>ตามหน่วยงาน</b><small>คะแนน & ความสอดคล้อง</small></span></button><button data-pg="quality"><span class="pn-i"><img src="assets/dashboard/icons/nav-quality.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>4</em>คุณภาพข้อมูล</b><small>ปี · ไฟล์ · Metadata</small></span></button><button data-pg="activity"><span class="pn-i"><img src="assets/dashboard/icons/nav-activity.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>5</em>ความเคลื่อนไหว</b><small>นำเข้า · ประวัติ · เข้าชม</small></span></button><button data-pg="table"><span class="pn-i"><img src="assets/dashboard/icons/nav-table.webp" alt="" width="40" height="40" decoding="async"></span><span class="pn-t"><b><em>6</em>ตรวจรายชุด</b><small>ค้นหา & สิ่งที่ต้องแก้</small></span></button></div></nav>
 <div class="ticker"><div class="lab">● ต้องติดตาม</div><div class="tr"><div id="tick"></div></div></div>
 
 <main class="wrap">
@@ -1062,7 +1062,7 @@ body::after{opacity:.25}
       <div class="flies" id="flies"></div>
     </div>
     <div class="halo" data-depth="12"></div>
-    <img class="statue" src="assets/statue.webp" alt="พระบรมราชานุสาวรีย์สมเด็จพระนเรศวรมหาราช" data-depth="15" onerror="this.remove()">
+    <img class="statue" src="assets/dashboard/backgrounds/statue.webp" alt="พระบรมราชานุสาวรีย์สมเด็จพระนเรศวรมหาราช" data-depth="15" onerror="this.remove()">
     <div class="lotus" data-depth="24"></div>
     <span class="eyebrow">● Real-time Data Quality Check · <span id="scopeTx">เฉพาะหน่วยงานจังหวัด</span></span>
     <h2>ตรวจสถานะชุดข้อมูล<br><em>บัญชีข้อมูลจังหวัดหนองบัวลำภู</em></h2>
@@ -1081,18 +1081,18 @@ body::after{opacity:.25}
         <div class="c"><b id="ringV">0<small>%</small></b><span>ผ่านครบทุกเกณฑ์</span></div>
       </div>
       <div class="kpis">
-        <div class="kpi kbg" style="--kbg:url(assets/kpi-total.webp)"><span>ชุดข้อมูลทั้งหมด</span><b id="kTot">–</b><small id="kTotS"></small></div>
-        <div class="kpi kbg" style="--kbg:url(assets/kpi-pass.webp)"><span>ผ่านครบ 3 เกณฑ์</span><b id="kPass" style="color:var(--ok)">–</b><small id="kPassS"></small></div>
-        <div class="kpi kbg" style="--kbg:url(assets/kpi-rate.webp)"><span>หน่วยงาน</span><b id="kOrg">–</b><small id="kOrgS"></small></div>
-        <div class="kpi kbg" style="--kbg:url(assets/kpi-late.webp)"><span>กลุ่มข้อมูล</span><b id="kGrp">–</b><small id="kGrpS"></small></div>
+        <div class="kpi kbg" style="--kbg:url(assets/dashboard/cards/kpi-total.webp)"><span>ชุดข้อมูลทั้งหมด</span><b id="kTot">–</b><small id="kTotS"></small></div>
+        <div class="kpi kbg" style="--kbg:url(assets/dashboard/cards/kpi-pass.webp)"><span>ผ่านครบ 3 เกณฑ์</span><b id="kPass" style="color:var(--ok)">–</b><small id="kPassS"></small></div>
+        <div class="kpi kbg" style="--kbg:url(assets/dashboard/cards/kpi-rate.webp)"><span>หน่วยงาน</span><b id="kOrg">–</b><small id="kOrgS"></small></div>
+        <div class="kpi kbg" style="--kbg:url(assets/dashboard/cards/kpi-late.webp)"><span>กลุ่มข้อมูล</span><b id="kGrp">–</b><small id="kGrpS"></small></div>
         <div class="kscope" id="kScope"></div>
       </div>
     </div>
   </div>
   <div class="hero-r">
-    <div class="panel crit cbg" style="--cc:var(--cy);--cbg:url(assets/crit-1.webp)" data-f="c1"><div class="n">CRITERIA 01</div><h4 id="c1h">ข้อมูลย้อนหลัง 5 ปี</h4><div class="v"><b id="c1v">–</b><span id="c1s"></span></div><div class="bar"><i id="c1b" style="background:linear-gradient(90deg,#06b6d4,#22d3ee)"></i></div><div class="foot"><span id="c1f"></span><span>คลิกเพื่อดูที่ไม่ผ่าน →</span></div></div>
-    <div class="panel crit cbg" style="--cc:var(--gd);--cbg:url(assets/crit-2.webp)" data-f="c2"><div class="n">CRITERIA 02</div><h4 id="c2h">ข้อมูลปีปัจจุบัน 2569</h4><div class="v"><b id="c2v">–</b><span id="c2s"></span></div><div class="bar"><i id="c2b" style="background:linear-gradient(90deg,#f59e0b,#fbbf24)"></i></div><div class="foot"><span id="c2f"></span><span>คลิกเพื่อดูที่ไม่ผ่าน →</span></div></div>
-    <div class="panel crit cbg" style="--cc:var(--vi);--cbg:url(assets/crit-3.webp)" data-f="c3"><div class="n">CRITERIA 03</div><h4>มาตรฐาน Machine Readable</h4><div class="v"><b id="c3v">–</b><span id="c3s"></span></div><div class="bar"><i id="c3b" style="background:linear-gradient(90deg,#6366f1,#a78bfa)"></i></div><div class="foot"><span id="c3f"></span><span>คลิกเพื่อดูที่ไม่ผ่าน →</span></div></div>
+    <div class="panel crit cbg" style="--cc:var(--cy);--cbg:url(assets/dashboard/cards/crit-1.webp)" data-f="c1"><div class="n">CRITERIA 01</div><h4 id="c1h">ข้อมูลย้อนหลัง 5 ปี</h4><div class="v"><b id="c1v">–</b><span id="c1s"></span></div><div class="bar"><i id="c1b" style="background:linear-gradient(90deg,#06b6d4,#22d3ee)"></i></div><div class="foot"><span id="c1f"></span><span>คลิกเพื่อดูที่ไม่ผ่าน →</span></div></div>
+    <div class="panel crit cbg" style="--cc:var(--gd);--cbg:url(assets/dashboard/cards/crit-2.webp)" data-f="c2"><div class="n">CRITERIA 02</div><h4 id="c2h">ข้อมูลปีปัจจุบัน 2569</h4><div class="v"><b id="c2v">–</b><span id="c2s"></span></div><div class="bar"><i id="c2b" style="background:linear-gradient(90deg,#f59e0b,#fbbf24)"></i></div><div class="foot"><span id="c2f"></span><span>คลิกเพื่อดูที่ไม่ผ่าน →</span></div></div>
+    <div class="panel crit cbg" style="--cc:var(--vi);--cbg:url(assets/dashboard/cards/crit-3.webp)" data-f="c3"><div class="n">CRITERIA 03</div><h4>มาตรฐาน Machine Readable</h4><div class="v"><b id="c3v">–</b><span id="c3s"></span></div><div class="bar"><i id="c3b" style="background:linear-gradient(90deg,#6366f1,#a78bfa)"></i></div><div class="foot"><span id="c3f"></span><span>คลิกเพื่อดูที่ไม่ผ่าน →</span></div></div>
     <div class="panel crit tour"><div class="pcard"><div class="slides" id="slides"></div><div class="pc-cap"><span class="pin"></span><div><b id="slCap"></b><small id="slSub"></small></div></div><div class="sldots" id="slDots"></div></div><div class="tsync"><span>ซิงก์ล่าสุด <b id="lastSync">–</b><br>ตรวจซ้ำทุก <b id="pollTx">5</b> นาที</span></div></div>
   </div>
 </section>
@@ -1113,7 +1113,7 @@ body::after{opacity:.25}
 </section>
 
 <section class="promo rv">
-  <a class="pm pm-g" href="guide.html" target="_blank" rel="noopener" style="--pbg:url(assets/promo-guide.webp)">
+  <a class="pm pm-g" href="guide.html" target="_blank" rel="noopener" style="--pbg:url(assets/dashboard/backgrounds/promo-guide.webp)">
     <div class="pm-t"><span class="pm-k">สำหรับหน่วยงาน · เริ่มต้นใช้งาน</span><h3>คู่มือนำเข้าและอัปเดตชุดข้อมูล</h3><p>ทำทีละขั้นจนผ่านครบ 3 เกณฑ์ พร้อมแม่แบบ CSV และวิดีโอสาธิต</p><span class="pm-b">เปิดคู่มือ ›</span></div>
   </a>
   <a class="pm pm-c" href="convert.html" target="_blank" rel="noopener" style="--pbg:url(assets/convert/cv-hero.webp)">
@@ -1124,7 +1124,7 @@ body::after{opacity:.25}
 <div class="pgfoot"><span></span><button class="btn pri" data-go="issues">ถัดไป: ตามประเด็น ›</button></div>
 </div>
 <div class="page" data-pg="issues">
-<div class="pintro rv" style="--pimg:url(assets/page-issues.webp)"><div class="pi-ic pi-img"><img src="assets/nav-issues.webp" alt="" width="72" height="72" decoding="async"></div><div class="pi-t"><h2>ตรวจตามประเด็น</h2><p>แต่ละประเด็นมีชุดข้อมูลกี่ชุด เป็น API หรือไฟล์ และผ่านเกณฑ์หรือยัง · <b>คลิกการ์ดเพื่อดูรายชุด</b></p></div><div class="pi-leg"><span><i class="lg-dot" style="background:var(--ok)"></i>ผ่านครบ</span><span><i class="lg-dot" style="background:var(--wn)"></i>ผ่าน 2 ใน 3</span><span><i class="lg-dot" style="background:var(--bad)"></i>ยังไม่ผ่าน</span></div></div>
+<div class="pintro rv" style="--pimg:url(assets/dashboard/backgrounds/page-issues.webp)"><div class="pi-ic pi-img"><img src="assets/dashboard/icons/nav-issues.webp" alt="" width="72" height="72" decoding="async"></div><div class="pi-t"><h2>ตรวจตามประเด็น</h2><p>แต่ละประเด็นมีชุดข้อมูลกี่ชุด เป็น API หรือไฟล์ และผ่านเกณฑ์หรือยัง · <b>คลิกการ์ดเพื่อดูรายชุด</b></p></div><div class="pi-leg"><span><i class="lg-dot" style="background:var(--ok)"></i>ผ่านครบ</span><span><i class="lg-dot" style="background:var(--wn)"></i>ผ่าน 2 ใน 3</span><span><i class="lg-dot" style="background:var(--bad)"></i>ยังไม่ผ่าน</span></div></div>
 <!-- ISSUES -->
 <section class="rv"><div class="panel hd isrch"><div class="isq"><span>🔍</span><input id="isQ" type="search" autocomplete="off" placeholder="ค้นหาชุดข้อมูล หรือวางลิงก์ Catalog — ดูว่าอยู่ในแดชบอร์ดประเด็นไหน เชื่อมแบบไหน"></div><div id="isR"></div></div><div class="panel hd pbs" id="pbis"></div><div class="iss" id="iss"></div><div class="panel hd isd" id="isd"></div></section>
 
@@ -1132,7 +1132,7 @@ body::after{opacity:.25}
 <div class="pgfoot"><button class="btn" data-go="overview">‹ ภาพรวม</button><button class="btn pri" data-go="agency">ถัดไป: ตามหน่วยงาน ›</button></div>
 </div>
 <div class="page" data-pg="agency">
-<div class="pintro rv" style="--pimg:url(assets/page-agency.webp)"><div class="pi-ic pi-img"><img src="assets/nav-agency.webp" alt="" width="72" height="72" decoding="async"></div><div class="pi-t"><h2>ตรวจตามหน่วยงาน</h2><p>หน่วยงานไหนทำได้ดี หน่วยงานไหนต้องเร่งรัด · <b>คลิกชื่อหน่วยงาน</b>เพื่อดูชุดข้อมูล · ปุ่ม 📄 เปิดรายงานส่งหน่วยงาน</p></div><div class="gleg"><div style="--g1:#059669;--g2:#34d399"><b>A</b><span><em>≥ 80%</em><small>ดีเยี่ยม</small></span></div><div style="--g1:#0891b2;--g2:#22d3ee"><b>B</b><span><em>≥ 60%</em><small>ดี</small></span></div><div style="--g1:#d97706;--g2:#fbbf24"><b>C</b><span><em>≥ 40%</em><small>พอใช้</small></span></div><div style="--g1:#be123c;--g2:#f43f5e"><b>D</b><span><em>&lt; 40%</em><small>เร่งแก้ไข</small></span></div></div></div>
+<div class="pintro rv" style="--pimg:url(assets/dashboard/backgrounds/page-agency.webp)"><div class="pi-ic pi-img"><img src="assets/dashboard/icons/nav-agency.webp" alt="" width="72" height="72" decoding="async"></div><div class="pi-t"><h2>ตรวจตามหน่วยงาน</h2><p>หน่วยงานไหนทำได้ดี หน่วยงานไหนต้องเร่งรัด · <b>คลิกชื่อหน่วยงาน</b>เพื่อดูชุดข้อมูล · ปุ่ม 📄 เปิดรายงานส่งหน่วยงาน</p></div><div class="gleg"><div style="--g1:#059669;--g2:#34d399"><b>A</b><span><em>≥ 80%</em><small>ดีเยี่ยม</small></span></div><div style="--g1:#0891b2;--g2:#22d3ee"><b>B</b><span><em>≥ 60%</em><small>ดี</small></span></div><div style="--g1:#d97706;--g2:#fbbf24"><b>C</b><span><em>≥ 40%</em><small>พอใช้</small></span></div><div style="--g1:#be123c;--g2:#f43f5e"><b>D</b><span><em>&lt; 40%</em><small>เร่งแก้ไข</small></span></div></div></div>
 <!-- AGENCY MATRIX -->
 <section class="panel hd rv">
   <div class="ctrl" style="margin-bottom:6px">
@@ -1159,7 +1159,7 @@ body::after{opacity:.25}
 <div class="pgfoot"><button class="btn" data-go="issues">‹ ตามประเด็น</button><button class="btn pri" data-go="quality">ถัดไป: คุณภาพข้อมูล ›</button></div>
 </div>
 <div class="page" data-pg="quality">
-<div class="pintro rv" style="--pimg:url(assets/page-quality.webp)"><div class="pi-ic pi-img"><img src="assets/nav-quality.webp" alt="" width="72" height="72" decoding="async"></div><div class="pi-t"><h2>คุณภาพข้อมูล</h2><p>ข้อมูลมีครบทุกปีไหม เป็นไฟล์ประเภทไหน กรอกคำอธิบายครบไหม และอัปเดตตามกำหนดหรือเปล่า</p></div></div>
+<div class="pintro rv" style="--pimg:url(assets/dashboard/backgrounds/page-quality.webp)"><div class="pi-ic pi-img"><img src="assets/dashboard/icons/nav-quality.webp" alt="" width="72" height="72" decoding="async"></div><div class="pi-t"><h2>คุณภาพข้อมูล</h2><p>ข้อมูลมีครบทุกปีไหม เป็นไฟล์ประเภทไหน กรอกคำอธิบายครบไหม และอัปเดตตามกำหนดหรือเปล่า</p></div></div>
 <!-- DEEP QUALITY -->
 <div class="sec-t rv"><h2>คุณภาพข้อมูล<span>เชิงลึก</span></h2><p>ความครบถ้วน Metadata · ปฏิทินการปรับปรุงตามความถี่ที่ประกาศ · ตรวจเนื้อข้อมูลจริงผ่าน DataStore</p></div>
 <section class="grid3 rv" style="grid-template-columns:repeat(3,minmax(0,1fr))">
@@ -1186,7 +1186,7 @@ body::after{opacity:.25}
 <div class="pgfoot"><button class="btn" data-go="agency">‹ ตามหน่วยงาน</button><button class="btn pri" data-go="activity">ถัดไป: ความเคลื่อนไหว ›</button></div>
 </div>
 <div class="page" data-pg="activity">
-<div class="pintro rv" style="--pimg:url(assets/page-activity.webp)"><div class="pi-ic pi-img"><img src="assets/nav-activity.webp" alt="" width="72" height="72" decoding="async"></div><div class="pi-t"><h2>ความเคลื่อนไหว</h2><p>ใครนำเข้าข้อมูลอะไร เมื่อไหร่ และมีคนเข้าชมข้อมูลมากน้อยแค่ไหน</p></div><div class="pi-leg"><span><i class="lg-dot" style="background:var(--cy)"></i>ชุดข้อมูลใหม่</span><span><i class="lg-dot" style="background:var(--gd)"></i>นำเข้าไฟล์</span><span><i class="lg-dot" style="background:var(--vi)"></i>ปรับปรุงไฟล์</span></div></div>
+<div class="pintro rv" style="--pimg:url(assets/dashboard/backgrounds/page-activity.webp)"><div class="pi-ic pi-img"><img src="assets/dashboard/icons/nav-activity.webp" alt="" width="72" height="72" decoding="async"></div><div class="pi-t"><h2>ความเคลื่อนไหว</h2><p>ใครนำเข้าข้อมูลอะไร เมื่อไหร่ และมีคนเข้าชมข้อมูลมากน้อยแค่ไหน</p></div><div class="pi-leg"><span><i class="lg-dot" style="background:var(--cy)"></i>ชุดข้อมูลใหม่</span><span><i class="lg-dot" style="background:var(--gd)"></i>นำเข้าไฟล์</span><span><i class="lg-dot" style="background:var(--vi)"></i>ปรับปรุงไฟล์</span></div></div>
 <!-- LIVE IMPORT FEED -->
 <div class="sec-t rv"><h2>การนำเข้าข้อมูล<span>ล่าสุด</span></h2><p>ชุดข้อมูลใหม่และไฟล์ที่หน่วยงานนำเข้า เรียงตามเวลา · ระบบแจ้งเตือนทันทีเมื่อมีรายการใหม่</p>
   <div class="feedtabs pills" id="feedTabs"><button class="pill on" data-v="res">ไฟล์ที่นำเข้า</button><button class="pill" data-v="ds">ชุดข้อมูลใหม่</button><button class="pill" data-v="upd">ปรับปรุงไฟล์</button></div></div>
@@ -1234,7 +1234,7 @@ body::after{opacity:.25}
 <div class="pgfoot"><button class="btn" data-go="quality">‹ คุณภาพข้อมูล</button><button class="btn pri" data-go="table">ถัดไป: ตรวจรายชุด ›</button></div>
 </div>
 <div class="page" data-pg="table">
-<div class="pintro rv" style="--pimg:url(assets/page-table.webp)"><div class="pi-ic pi-img"><img src="assets/nav-table.webp" alt="" width="72" height="72" decoding="async"></div><div class="pi-t"><h2>ตรวจรายชุดข้อมูล</h2><p>ค้นหาชุดข้อมูลใดก็ได้ ดูว่าผ่านเกณฑ์ไหน ขาดปีอะไร · <b>คลิกแถว</b>เพื่อดูสิ่งที่ต้องแก้ไข</p></div></div>
+<div class="pintro rv" style="--pimg:url(assets/dashboard/backgrounds/page-table.webp)"><div class="pi-ic pi-img"><img src="assets/dashboard/icons/nav-table.webp" alt="" width="72" height="72" decoding="async"></div><div class="pi-t"><h2>ตรวจรายชุดข้อมูล</h2><p>ค้นหาชุดข้อมูลใดก็ได้ ดูว่าผ่านเกณฑ์ไหน ขาดปีอะไร · <b>คลิกแถว</b>เพื่อดูสิ่งที่ต้องแก้ไข</p></div></div>
 <!-- DATASET CHECKER -->
 <div id="dsSec"></div>
 <section class="panel hd">
@@ -1671,9 +1671,9 @@ function renderExec(){
   const O=ALL.map(o=>o.grade==='A'?Object.assign({need:0,nx:'',miss:o.n*3-(o.c1+o.c2+o.c3),band:Math.max(0,Math.min(100,(o.score-80)/20*100))},o):Object.assign({need:needOf(o),nx:NX[o.grade],miss:o.n*3-(o.c1+o.c2+o.c3),band:Math.max(0,Math.min(100,(o.score-LO[o.grade])/(HI[o.grade]-LO[o.grade])*100))},o))
     .sort((a,b)=>'DCBA'.indexOf(a.grade)-'DCBA'.indexOf(b.grade)||a.score-b.score||b.miss-a.miss);
   const GL={D:['วิกฤต','ต่ำกว่า 40%'],C:['ต้องเร่ง','40–59.9%'],B:['ใกล้เกรด A','60–79.9%'],A:['ผ่านเกณฑ์ดีเยี่ยม','80% ขึ้นไป']};
-  $('#exec').innerHTML=`<div class="act">${C.map(x=>{const [lv,hot]=lvl(x.n);return`<div class="ac ${hot}" style="--cc:${x.n?x.c:'var(--ok)'}" data-act="${x.k}"><img class="ico3d" src="assets/act-${x.k}.webp" alt="" onerror="this.remove()"><span class="lv">● ${lv}</span>
+  $('#exec').innerHTML=`<div class="act">${C.map(x=>{const [lv,hot]=lvl(x.n);return`<div class="ac ${hot}" style="--cc:${x.n?x.c:'var(--ok)'}" data-act="${x.k}"><img class="ico3d" src="assets/dashboard/icons/act-${x.k}.webp" alt="" onerror="this.remove()"><span class="lv">● ${lv}</span>
       <div class="nb"><b>${fmtN(x.n)}</b><span>ชุด · ${pct(x.n,n)}%</span></div><h4>${x.t}</h4><p>${x.p}</p><div class="go"><span>ดูรายการที่ต้องแก้</span><i>→</i></div></div>`}).join('')}</div>
-    ${near.length?`<div class="qw" data-act="near"><img class="qwi" src="assets/act-near.webp" alt="" onerror="this.remove()"><b>${fmtN(near.length)}</b><div class="t"><h4>ชุดข้อมูล "ใกล้ผ่าน" — แก้เพียง 1 จุดก็ผ่านครบ 3 เกณฑ์</h4><p>เริ่มจากกลุ่มนี้ได้ผลเร็วที่สุด · ถ้าแก้ครบ อัตราผ่านจะเพิ่มจาก ${pct(D.filter(d=>d.status==='pass').length,n)}% เป็น ${pct(D.filter(d=>d.status==='pass').length+near.length,n)}%</p></div><span class="btn pri">เริ่มแก้เลย →</span></div><div class="nbk"><div class="nbk-c"><small>ใกล้ผ่าน ขาดเกณฑ์ไหน</small>${nb.map(([k,v])=>`<button data-act="n:${k}" class="nbc ${k}"><b>${fmtN(v)}</b><span>${({c2:"ขาดปี "+cur,c1:"ขาดย้อนหลัง "+CFG.back+" ปี",c3:"ไม่ Machine Readable"})[k]}</span><i style="width:${pct(v,near.length)}%"></i></button>`).join("")}</div><div class="nbk-o"><small>หน่วยงานที่มีชุด "ใกล้ผ่าน" มากที่สุด</small>${nOrg.map(o=>`<div class="nbo" data-o="${esc(o.o)}"><span>${esc(o.t)}</span><b>${o.n}</b></div>`).join("")}</div></div>`:''}`;
+    ${near.length?`<div class="qw" data-act="near"><img class="qwi" src="assets/dashboard/icons/act-near.webp" alt="" onerror="this.remove()"><b>${fmtN(near.length)}</b><div class="t"><h4>ชุดข้อมูล "ใกล้ผ่าน" — แก้เพียง 1 จุดก็ผ่านครบ 3 เกณฑ์</h4><p>เริ่มจากกลุ่มนี้ได้ผลเร็วที่สุด · ถ้าแก้ครบ อัตราผ่านจะเพิ่มจาก ${pct(D.filter(d=>d.status==='pass').length,n)}% เป็น ${pct(D.filter(d=>d.status==='pass').length+near.length,n)}%</p></div><span class="btn pri">เริ่มแก้เลย →</span></div><div class="nbk"><div class="nbk-c"><small>ใกล้ผ่าน ขาดเกณฑ์ไหน</small>${nb.map(([k,v])=>`<button data-act="n:${k}" class="nbc ${k}"><b>${fmtN(v)}</b><span>${({c2:"ขาดปี "+cur,c1:"ขาดย้อนหลัง "+CFG.back+" ปี",c3:"ไม่ Machine Readable"})[k]}</span><i style="width:${pct(v,near.length)}%"></i></button>`).join("")}</div><div class="nbk-o"><small>หน่วยงานที่มีชุด "ใกล้ผ่าน" มากที่สุด</small>${nOrg.map(o=>`<div class="nbo" data-o="${esc(o.o)}"><span>${esc(o.t)}</span><b>${o.n}</b></div>`).join("")}</div></div>`:''}`;
   const tot=ALL.length;
   $('#actAgency').innerHTML=`<div class="ph"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/></svg></div><h3>หน่วยงานที่ควรเร่งแก้ไข</h3><small>เรียงตามเกรด D → C → B → A · เกรดเดียวกันเรียงคะแนนน้อยก่อน</small></div>
     <div class="agd">${['A','B','C','D'].map(g=>`<div class="agd-c g${g}"><span class="grade" style="${gradeStyle(g)}">${g}</span><b>${GC[g]}</b><small>หน่วยงาน</small></div>`).join('')}
@@ -1774,7 +1774,7 @@ function issueData(I){const L=S.ds.filter(d=>d.groups.includes(I.g));const n=L.l
     c1:c(d=>d.c1),c2:c(d=>d.c2),c3:c(d=>d.c3),pass:c(d=>d.status==='pass'),orgs:new Set(L.map(d=>d.org)).size,pbi:PU.u,pbiSrc:PU.src}}
 function renderIssues(){const D=ISSUES.map(issueData);
   const mb=(lab,v,n,col)=>`<div class="mbar"><span>${lab}</span><div class="bar"><i style="width:${pct(v,n)}%;background:${col}"></i></div><em>${n?pct(v,n)+'%':'–'}</em></div>`;
-  $('#iss').innerHTML=D.map((x,i)=>`<div class="ic2 ${issSel===i?'on':''}" data-i="${i}" style="--cc:${x.I.c}"><div class="ic-img" style="background-image:url(assets/issue-${i+1}.webp),linear-gradient(135deg,color-mix(in srgb,${x.I.c} 55%,#0b1730),color-mix(in srgb,${x.I.c} 15%,#0b1730))"><span>ประเด็นที่ ${i+1}</span></div>
+  $('#iss').innerHTML=D.map((x,i)=>`<div class="ic2 ${issSel===i?'on':''}" data-i="${i}" style="--cc:${x.I.c}"><div class="ic-img" style="background-image:url(assets/dashboard/cards/issue-${i+1}.webp),linear-gradient(135deg,color-mix(in srgb,${x.I.c} 55%,#0b1730),color-mix(in srgb,${x.I.c} 15%,#0b1730))"><span>ประเด็นที่ ${i+1}</span></div>
     <h4>${esc(x.I.g)}</h4>${!x.n&&S.ds.length?`<div class="prt bad">⚠ ไม่พบกลุ่ม “${esc(x.I.g)}” บน Catalog — ชื่อกลุ่มอาจถูกเปลี่ยน</div>`:''}<div class="rw"><b>${x.n}</b><span>ชุดข้อมูล · ${x.orgs} หน่วยงาน</span></div>
     <div class="chn"><span class="cb api" title="API ต้นทาง ${x.src} · Data API (DataStore) ${x.dsx}">API ${x.api}</span><span class="cb file" title="มีแต่ไฟล์ ยังเรียกผ่าน API ไม่ได้">ไฟล์อย่างเดียว ${x.file}</span>${x.vizOnly?`<span class="cb viz">ลิงก์กราฟ ${x.vizOnly}</span>`:''}</div><div class="chn2">API = ต้นทาง <b>${x.src}</b> + Data API (DataStore) <b>${x.dsx}</b></div>
     ${mb('ย้อนหลัง',x.c1,x.n,'#22d3ee')}${mb('ปี '+CFG.cur,x.c2,x.n,'#fbbf24')}${mb('MR',x.c3,x.n,'#a78bfa')}
@@ -1787,7 +1787,7 @@ function renderIssueDetail(D){const box=$('#isd');if(issSel==null){box.classList
   const row=d=>`<div class="irow" data-id="${d.id}"><div class="b"><b>${esc(d.title)}</b><p>${lvlB(d.lvl)}${esc(d.orgTitle)} · ${d.fmts.join(', ')||'ไม่มีไฟล์'}${d.dsx?' · DataStore':''}</p>${d.fixes.length?`<p style="color:var(--wnTx)">⚠ ${esc(d.fixes[0])}</p>`:''}<p class="lk2">${inDashB(x.I.g,d)}<a href="${esc(d.url)}" target="_blank" rel="noopener" title="เปิดชุดข้อมูลบน GD Catalog">ดูข้อมูลบน Catalog ↗</a></p></div><div class="ks" title="ย้อนหลัง · ปี ${CFG.cur} · MR"><i class="${d.c1?'y':'n'}">${d.c1?'✓':'✕'}</i><i class="${d.c2?'y':'n'}">${d.c2?'✓':'✕'}</i><i class="${d.c3?'y':'n'}">${d.c3?'✓':'✕'}</i></div></div>`;
   const ap=L.filter(d=>d.channel==='api'),fi=L.filter(d=>d.channel==='file'),vz=L.filter(d=>d.channel==='viz'||d.channel==='none');
   const so=a=>a.sort((p,q)=>p.score-q.score||p.title.localeCompare(q.title,'th'));
-  box.innerHTML=`<div class="hd2"><span class="isthumb" style="background-image:url(assets/issue-${issSel+1}.webp),linear-gradient(135deg,${x.I.c},#0b1730)"></span><div><small style="color:var(--tx2)">ประเด็น</small><h3>${esc(x.I.g)}</h3></div>
+  box.innerHTML=`<div class="hd2"><span class="isthumb" style="background-image:url(assets/dashboard/cards/issue-${issSel+1}.webp),linear-gradient(135deg,${x.I.c},#0b1730)"></span><div><small style="color:var(--tx2)">ประเด็น</small><h3>${esc(x.I.g)}</h3></div>
     <div class="pills" id="issT" style="margin-left:12px"><button class="pill ${issTab==='all'?'on':''}" data-v="all">ทั้งหมด<i>${x.n}</i></button><button class="pill ${issTab==='fail'?'on':''}" data-v="fail">ยังไม่ผ่านครบ<i>${x.n-x.pass}</i></button>${LK.has?`<button class="pill ${issTab==='in'?'on':''}" data-v="in">📊 อยู่ในแดชบอร์ด<i>${inD}</i></button><button class="pill ${issTab==='out'?'on':''}" data-v="out">ยังไม่อยู่ในแดชบอร์ด<i>${x.n-inD}</i></button>`:''}</div>
     <div class="sp"></div><button class="btn" id="issToTbl">เปิดในตารางตรวจ</button><button class="btn" id="issExp">ส่งออก CSV ประเด็นนี้</button><button class="ib" id="issX">✕</button></div>
    <p class="note" style="margin-bottom:12px">ช่องสี ✓/✕ ด้านขวา = ย้อนหลัง ${CFG.back} ปี · ปี ${CFG.cur} · Machine Readable &nbsp;|&nbsp; <b style="color:var(--okTx)">API</b> = เรียกข้อมูลผ่าน API ได้ ทั้ง API ต้นทาง (เช่น catalogapi.nso.go.th) และไฟล์ที่ Catalog เปิด Data API (DataStore) ให้ · <b style="color:var(--blTx)">ไฟล์อย่างเดียว</b> = มีแต่ไฟล์ดาวน์โหลด ยังเรียกผ่าน API ไม่ได้</p>
@@ -2384,12 +2384,12 @@ function reveal(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIn
 
 /* ---------- Hero scene: slides · parallax · fireflies ---------- */
 const SLIDES=[ // [ภาพ, ชื่อสถานที่, คำบรรยาย] — แก้/เพิ่มได้
-  ['assets/s-phuphan.webp','ภูพานน้อย','ชมเมืองหนองบัวลำภูยามเย็น'],
-  ['assets/hero.webp','เมืองแห่งดอกบัว','หนองบัวลำภู · ข้อมูลเพื่อการพัฒนา'],
-  ['assets/s-phachom.webp','ผาชมเมือง','จุดชมวิวทิวทัศน์จังหวัดหนองบัวลำภู'],
-  ['assets/s-waterfall.webp','น้ำตกเฒ่าโต้','แหล่งท่องเที่ยวเชิงธรรมชาติ'],
-  ['assets/s-night.webp','หนองบัวลำภูยามค่ำคืน','ท่องเที่ยวเชิงวัฒนธรรม'],
-  ['assets/s-shrine.webp','สถานที่ศักดิ์สิทธิ์คู่เมือง','มรดกทางวัฒนธรรม']];
+  ['assets/dashboard/backgrounds/s-phuphan.webp','ภูพานน้อย','ชมเมืองหนองบัวลำภูยามเย็น'],
+  ['assets/dashboard/backgrounds/hero.webp','เมืองแห่งดอกบัว','หนองบัวลำภู · ข้อมูลเพื่อการพัฒนา'],
+  ['assets/dashboard/backgrounds/s-phachom.webp','ผาชมเมือง','จุดชมวิวทิวทัศน์จังหวัดหนองบัวลำภู'],
+  ['assets/dashboard/backgrounds/s-waterfall.webp','น้ำตกเฒ่าโต้','แหล่งท่องเที่ยวเชิงธรรมชาติ'],
+  ['assets/dashboard/backgrounds/s-night.webp','หนองบัวลำภูยามค่ำคืน','ท่องเที่ยวเชิงวัฒนธรรม'],
+  ['assets/dashboard/backgrounds/s-shrine.webp','สถานที่ศักดิ์สิทธิ์คู่เมือง','มรดกทางวัฒนธรรม']];
 const SL_DUR=7000;let slI=-1,slT=null;
 function heroInit(){const box=$('#slides');if(!box)return;
   box.innerHTML=SLIDES.map((x,i)=>`<div class="slide" style="background-image:url('${x[0]}')"></div>`).join('');
@@ -2460,6 +2460,6 @@ function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.s
   catch(e){clearInterval(mt);$('#loadMsg').textContent='ไม่สามารถเชื่อมต่อระบบบัญชีข้อมูลได้';const b=$('#loadErr');b.style.display='block';b.innerHTML=esc(e.message)+'<br><br><button class="btn pri" onclick="location.reload()">ลองใหม่</button>';setLive('err','ขาดการเชื่อมต่อ')}
 })();
 </script>
-<script src="visitor.js" data-page="index" data-gate="1" defer></script>
+<script src="assets/js/visitor.js" data-page="index" data-gate="1" defer></script>
 </body>
 </html>
